@@ -317,7 +317,7 @@ Required engine tests (names are fixed so reviewers can find them): `exposure_ro
 | Allowed dependencies (§10) | `check-architecture.sh` against `config/allowed-dependencies.txt` |
 | Banned calls (§15) | `check-architecture.sh` |
 | Copyright header | `scripts/check-headers.sh` (CI `headers` job) |
-| Public API shape and visibility (§4, §14) | `explicitApi()` and `checkKotlinAbi` (CI `api` job) |
+| Public API shape and visibility (§4, §14) | `explicitApi()` and `checkKotlinAbi` (CI `ios` job, which has the Kotlin/Native toolchain the klib dump needs) |
 | KDoc on every public declaration (§4) | Dokka with undocumented declarations reported as errors (CI `docs` job) |
 | Threading, lifecycle, errors, coordinates (§5–§8) | Required engine tests (§13) and the PR checklist |
 | Platform layer only translates (§3) | PR checklist |

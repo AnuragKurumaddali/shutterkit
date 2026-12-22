@@ -24,7 +24,9 @@ if [ -f shutterkit-core/build.gradle.kts ] && grep -vE '^\s*//' shutterkit-core/
   report "shutterkit-core/build.gradle.kts mentions Compose; core must not depend on it (§2)"
 fi
 
-# §10: runtime dependencies must be on the allowlist. Test source sets are skipped.
+# §10: runtime dependencies must be version-catalog entries on the allowlist. Anything else
+# (a "group:name:version" string, the Compose plugin's compose.* accessors, files(...)) is an error.
+# Test source sets are skipped.
 for m in $published; do
   f="$m/build.gradle.kts"
   [ -f "$f" ] || continue
@@ -34,17 +36,21 @@ for m in $published; do
       match($0, /[A-Za-z]+(\.dependencies)?[[:space:]]*\{/); blk = substr($0, RSTART, RLENGTH)
       if (blk ~ /dependencies/) { inTest = (blk ~ /[Tt]est/) }
     }
-    /(implementation|api|compileOnly|runtimeOnly)\(/ {
+    {
       if (inTest) next
       line = $0
-      while (match(line, /(libs|projects)\.[A-Za-z0-9.]+/)) {
-        tok = substr(line, RSTART, RLENGTH); line = substr(line, RSTART + RLENGTH)
-        sub(/^libs\./, "", tok); sub(/\.get$/, "", tok)
-        print tok
+      while (match(line, /(implementation|api|compileOnly|runtimeOnly)[[:space:]]*\(/)) {
+        line = substr(line, RSTART + RLENGTH)
+        arg = line; sub(/\).*/, "", arg); sub(/^[[:space:]]*(enforcedPlatform|platform)\(/, "", arg); gsub(/[[:space:]]/, "", arg)
+        if (arg ~ /^(libs|projects)\.[A-Za-z0-9.]+$/) { sub(/^libs\./, "", arg); sub(/\.get$/, "", arg); print "OK " arg }
+        else print "BAD " arg
       }
-    }' "$f" | sort -u | while read -r dep; do
-      grep -qE "^$m[[:space:]]+${dep//./\\.}\$" config/allowed-dependencies.txt ||
-        { echo "::error::$m depends on $dep, which isn't in config/allowed-dependencies.txt (§10)"; echo x >> /tmp/arch-fail.$$; }
+    }' "$f" | sort -u | while read -r kind dep; do
+      if [ "$kind" = BAD ]; then
+        echo "::error::$m declares \"$dep\"; runtime dependencies must be libs.* or projects.* entries (§10)"; echo x >> /tmp/arch-fail.$$
+      elif ! grep -qE "^$m[[:space:]]+${dep//./\\.}\$" config/allowed-dependencies.txt; then
+        echo "::error::$m depends on $dep, which isn't in config/allowed-dependencies.txt (§10)"; echo x >> /tmp/arch-fail.$$
+      fi
     done
 done
 [ -f /tmp/arch-fail.$$ ] && { fail=1; rm -f /tmp/arch-fail.$$; }
