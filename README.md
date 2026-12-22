@@ -25,6 +25,10 @@
 | Android | API 23 | CameraX |
 | iOS | 16.0 | AVFoundation |
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to build the project, run the tests and send a change.
+
 ## Licence
 
 ```
