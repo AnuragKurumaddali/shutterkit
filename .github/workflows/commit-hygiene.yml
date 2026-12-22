@@ -1,0 +1,42 @@
+name: commit-hygiene
+
+# Keeps commit messages, PR text and the repo root tidy: one author per commit,
+# no generated-by footers, and no stray tool config files.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check commit messages
+        run: |
+          bad=$(git log --format='%H %B' "origin/${{ github.base_ref }}..HEAD" | grep -inE '^co-authored-by:|generated with|🤖' || true)
+          if [ -n "$bad" ]; then
+            echo "Commit messages must not contain co-author trailers or generated-by footers:"
+            echo "$bad"
+            exit 1
+          fi
+
+      - name: Check PR title and description
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if printf '%s\n%s\n' "$TITLE" "$BODY" | grep -iqE 'co-authored-by:|generated with|🤖'; then
+            echo "PR title/description must not contain co-author trailers or generated-by footers."
+            exit 1
+          fi
+
+      - name: Check repo root for tool config files
+        run: |
+          extra=$(ls *.md 2>/dev/null | grep -vxE 'README.md|CONTRIBUTING.md|CHANGELOG.md|LICENSE.md' || true)
+          if [ -n "$extra" ]; then
+            echo "Unexpected markdown files in the repo root: $extra"
+            exit 1
+          fi
