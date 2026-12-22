@@ -1,0 +1,31 @@
+public final class io/github/anuragkurumaddali/shutterkit/Facing : java/lang/Enum {
+	public static final field BACK Lio/github/anuragkurumaddali/shutterkit/Facing;
+	public static final field FRONT Lio/github/anuragkurumaddali/shutterkit/Facing;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/anuragkurumaddali/shutterkit/Facing;
+	public static fun values ()[Lio/github/anuragkurumaddali/shutterkit/Facing;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/Lens {
+	public fun <init> (Lio/github/anuragkurumaddali/shutterkit/Facing;Lio/github/anuragkurumaddali/shutterkit/LensType;)V
+	public synthetic fun <init> (Lio/github/anuragkurumaddali/shutterkit/Facing;Lio/github/anuragkurumaddali/shutterkit/LensType;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/anuragkurumaddali/shutterkit/Facing;
+	public final fun component2 ()Lio/github/anuragkurumaddali/shutterkit/LensType;
+	public final fun copy (Lio/github/anuragkurumaddali/shutterkit/Facing;Lio/github/anuragkurumaddali/shutterkit/LensType;)Lio/github/anuragkurumaddali/shutterkit/Lens;
+	public static synthetic fun copy$default (Lio/github/anuragkurumaddali/shutterkit/Lens;Lio/github/anuragkurumaddali/shutterkit/Facing;Lio/github/anuragkurumaddali/shutterkit/LensType;ILjava/lang/Object;)Lio/github/anuragkurumaddali/shutterkit/Lens;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFacing ()Lio/github/anuragkurumaddali/shutterkit/Facing;
+	public final fun getType ()Lio/github/anuragkurumaddali/shutterkit/LensType;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/LensType : java/lang/Enum {
+	public static final field TELEPHOTO Lio/github/anuragkurumaddali/shutterkit/LensType;
+	public static final field ULTRA_WIDE Lio/github/anuragkurumaddali/shutterkit/LensType;
+	public static final field WIDE Lio/github/anuragkurumaddali/shutterkit/LensType;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/anuragkurumaddali/shutterkit/LensType;
+	public static fun values ()[Lio/github/anuragkurumaddali/shutterkit/LensType;
+}
+

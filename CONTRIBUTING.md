@@ -25,6 +25,8 @@ xcodebuild -project sample/iosApp/iosApp.xcodeproj -scheme iosApp -destination '
 
 ## Rules for changes
 
+- **Architecture.** Read [docs/architecture.md](docs/architecture.md) before changing code. It sets out the modules, layers, threading, error and coordinate rules, and how each one is checked. Design decisions are recorded in [docs/adr/](docs/adr/). The pull request template has the checklist reviewers go through.
+
 - **Licence header.** Every `.kt`, `.kts` and `.swift` file starts with these two lines. CI runs `scripts/check-headers.sh` and fails without them.
   ```
   // Copyright 2026 Anurag Kurumaddali

@@ -11,6 +11,10 @@ plugins {
 kotlin {
     explicitApi()
 
+    // Public API dump in api/, checked by checkKotlinAbi (docs/architecture.md §14).
+    @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
+    abiValidation()
+
     androidTarget {
         publishLibraryVariants("release")
     }
@@ -39,4 +43,14 @@ android {
 mavenPublishing {
     publishToMavenCentral()
     signAllPublications()
+}
+
+// Every public declaration needs KDoc (docs/architecture.md §4).
+dokka {
+    dokkaSourceSets.configureEach {
+        reportUndocumented.set(true)
+    }
+    dokkaPublications.configureEach {
+        failOnWarning.set(true)
+    }
 }

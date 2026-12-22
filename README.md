@@ -29,6 +29,10 @@
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for how to build the project, run the tests and send a change.
 
+## How it's built
+
+ShutterKit keeps every camera decision in shared Kotlin code and uses CameraX and AVFoundation only for what they're needed for, so both platforms behave the same and the logic is tested without a camera. See [docs/architecture.md](docs/architecture.md).
+
 ## Licence
 
 ```
