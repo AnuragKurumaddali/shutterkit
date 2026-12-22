@@ -16,6 +16,12 @@ jobs:
       - uses: actions/checkout@v7
       - run: ./scripts/check-headers.sh
 
+  architecture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: ./scripts/check-architecture.sh
+
   android:
     runs-on: ubuntu-latest
     steps:
@@ -40,6 +46,7 @@ jobs:
         with:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+      - run: ./gradlew checkKotlinAbi
       - run: ./gradlew :shutterkit-core:iosSimulatorArm64Test :shutterkit-compose:iosSimulatorArm64Test :shutterkit-core:compileKotlinIosArm64 :shutterkit-compose:compileKotlinIosArm64
       - run: xcodebuild -project sample/iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' build
 

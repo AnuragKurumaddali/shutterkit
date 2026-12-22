@@ -1,0 +1,46 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <ShutterKit:shutterkit-core>
+final enum class io.github.anuragkurumaddali.shutterkit/Facing : kotlin/Enum<io.github.anuragkurumaddali.shutterkit/Facing> { // io.github.anuragkurumaddali.shutterkit/Facing|null[0]
+    enum entry BACK // io.github.anuragkurumaddali.shutterkit/Facing.BACK|null[0]
+    enum entry FRONT // io.github.anuragkurumaddali.shutterkit/Facing.FRONT|null[0]
+
+    final val entries // io.github.anuragkurumaddali.shutterkit/Facing.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.anuragkurumaddali.shutterkit/Facing> // io.github.anuragkurumaddali.shutterkit/Facing.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.anuragkurumaddali.shutterkit/Facing // io.github.anuragkurumaddali.shutterkit/Facing.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.anuragkurumaddali.shutterkit/Facing> // io.github.anuragkurumaddali.shutterkit/Facing.values|values#static(){}[0]
+}
+
+final enum class io.github.anuragkurumaddali.shutterkit/LensType : kotlin/Enum<io.github.anuragkurumaddali.shutterkit/LensType> { // io.github.anuragkurumaddali.shutterkit/LensType|null[0]
+    enum entry TELEPHOTO // io.github.anuragkurumaddali.shutterkit/LensType.TELEPHOTO|null[0]
+    enum entry ULTRA_WIDE // io.github.anuragkurumaddali.shutterkit/LensType.ULTRA_WIDE|null[0]
+    enum entry WIDE // io.github.anuragkurumaddali.shutterkit/LensType.WIDE|null[0]
+
+    final val entries // io.github.anuragkurumaddali.shutterkit/LensType.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.anuragkurumaddali.shutterkit/LensType> // io.github.anuragkurumaddali.shutterkit/LensType.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.anuragkurumaddali.shutterkit/LensType // io.github.anuragkurumaddali.shutterkit/LensType.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.anuragkurumaddali.shutterkit/LensType> // io.github.anuragkurumaddali.shutterkit/LensType.values|values#static(){}[0]
+}
+
+final class io.github.anuragkurumaddali.shutterkit/Lens { // io.github.anuragkurumaddali.shutterkit/Lens|null[0]
+    constructor <init>(io.github.anuragkurumaddali.shutterkit/Facing, io.github.anuragkurumaddali.shutterkit/LensType = ...) // io.github.anuragkurumaddali.shutterkit/Lens.<init>|<init>(io.github.anuragkurumaddali.shutterkit.Facing;io.github.anuragkurumaddali.shutterkit.LensType){}[0]
+
+    final val facing // io.github.anuragkurumaddali.shutterkit/Lens.facing|{}facing[0]
+        final fun <get-facing>(): io.github.anuragkurumaddali.shutterkit/Facing // io.github.anuragkurumaddali.shutterkit/Lens.facing.<get-facing>|<get-facing>(){}[0]
+    final val type // io.github.anuragkurumaddali.shutterkit/Lens.type|{}type[0]
+        final fun <get-type>(): io.github.anuragkurumaddali.shutterkit/LensType // io.github.anuragkurumaddali.shutterkit/Lens.type.<get-type>|<get-type>(){}[0]
+
+    final fun component1(): io.github.anuragkurumaddali.shutterkit/Facing // io.github.anuragkurumaddali.shutterkit/Lens.component1|component1(){}[0]
+    final fun component2(): io.github.anuragkurumaddali.shutterkit/LensType // io.github.anuragkurumaddali.shutterkit/Lens.component2|component2(){}[0]
+    final fun copy(io.github.anuragkurumaddali.shutterkit/Facing = ..., io.github.anuragkurumaddali.shutterkit/LensType = ...): io.github.anuragkurumaddali.shutterkit/Lens // io.github.anuragkurumaddali.shutterkit/Lens.copy|copy(io.github.anuragkurumaddali.shutterkit.Facing;io.github.anuragkurumaddali.shutterkit.LensType){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/Lens.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/Lens.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/Lens.toString|toString(){}[0]
+}

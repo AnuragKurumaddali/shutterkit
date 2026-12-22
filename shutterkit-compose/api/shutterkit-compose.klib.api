@@ -1,0 +1,18 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <ShutterKit:shutterkit-compose>
+final enum class io.github.anuragkurumaddali.shutterkit.compose/PreviewFill : kotlin/Enum<io.github.anuragkurumaddali.shutterkit.compose/PreviewFill> { // io.github.anuragkurumaddali.shutterkit.compose/PreviewFill|null[0]
+    enum entry CROP // io.github.anuragkurumaddali.shutterkit.compose/PreviewFill.CROP|null[0]
+    enum entry FIT // io.github.anuragkurumaddali.shutterkit.compose/PreviewFill.FIT|null[0]
+
+    final val entries // io.github.anuragkurumaddali.shutterkit.compose/PreviewFill.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.anuragkurumaddali.shutterkit.compose/PreviewFill> // io.github.anuragkurumaddali.shutterkit.compose/PreviewFill.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.anuragkurumaddali.shutterkit.compose/PreviewFill // io.github.anuragkurumaddali.shutterkit.compose/PreviewFill.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.anuragkurumaddali.shutterkit.compose/PreviewFill> // io.github.anuragkurumaddali.shutterkit.compose/PreviewFill.values|values#static(){}[0]
+}

@@ -1,0 +1,18 @@
+# Runtime dependencies each published module may declare (docs/architecture.md §10).
+# Format: <module> <version-catalog alias without "libs.", or projects.<name>>
+# Test source sets are not checked. Adding a line here needs an ADR.
+shutterkit-core     kotlinx.coroutines.core
+shutterkit-core     androidx.camera.core
+shutterkit-core     androidx.camera.camera2
+shutterkit-core     androidx.camera.lifecycle
+shutterkit-core     androidx.camera.video
+shutterkit-core     androidx.camera.extensions
+shutterkit-core     androidx.lifecycle.runtime
+shutterkit-core     androidx.exifinterface
+shutterkit-compose  projects.shutterkitCore
+shutterkit-compose  compose.runtime
+shutterkit-compose  compose.foundation
+shutterkit-compose  compose.ui
+shutterkit-compose  androidx.camera.view
+shutterkit-testing  projects.shutterkitCore
+shutterkit-testing  kotlinx.coroutines.core
