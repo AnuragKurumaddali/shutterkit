@@ -1,3 +1,11 @@
+public final class io/github/anuragkurumaddali/shutterkit/compose/CameraPreviewKt {
+	public static final fun rememberCameraSession (Lio/github/anuragkurumaddali/shutterkit/CameraConfig;Landroidx/compose/runtime/Composer;II)Lio/github/anuragkurumaddali/shutterkit/CameraSession;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/compose/CameraPreview_androidKt {
+	public static final fun CameraPreview (Lio/github/anuragkurumaddali/shutterkit/CameraSession;Landroidx/compose/ui/Modifier;Lio/github/anuragkurumaddali/shutterkit/compose/PreviewFill;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V
+}
+
 public final class io/github/anuragkurumaddali/shutterkit/compose/PreviewFill : java/lang/Enum {
 	public static final field CROP Lio/github/anuragkurumaddali/shutterkit/compose/PreviewFill;
 	public static final field FIT Lio/github/anuragkurumaddali/shutterkit/compose/PreviewFill;

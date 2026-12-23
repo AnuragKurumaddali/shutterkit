@@ -22,5 +22,6 @@ dependencyResolutionManagement {
 
 include(":shutterkit-core")
 include(":shutterkit-compose")
+include(":shutterkit-testing")
 include(":sample:shared")
 include(":sample:androidApp")

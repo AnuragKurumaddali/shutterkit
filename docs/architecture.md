@@ -147,7 +147,7 @@ public class Frame internal constructor(...) {
     public val timestampNanos: Long
     public val lens: Lens
 }
-@DelicateShutterKitApi public expect class PlatformImage        // Android: androidx.camera.core.ImageProxy; iOS: CVPixelBufferRef
+@DelicateShutterKitApi public expect class PlatformImage        // wraps androidx.camera.core.ImageProxy on Android, CVPixelBufferRef on iOS (ADR 0008)
 @DelicateShutterKitApi public val Frame.platformImage: PlatformImage // valid only inside analyze()
 public fun interface FrameAnalyzer { public fun analyze(frame: Frame) }
 

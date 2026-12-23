@@ -12,8 +12,9 @@ plugins {
     alias(libs.plugins.dokka)
 }
 
-// One API reference covering both published modules: ./gradlew dokkaGenerate
+// One API reference covering every published module: ./gradlew dokkaGenerate
 dependencies {
     dokka(projects.shutterkitCore)
     dokka(projects.shutterkitCompose)
+    dokka(projects.shutterkitTesting)
 }
