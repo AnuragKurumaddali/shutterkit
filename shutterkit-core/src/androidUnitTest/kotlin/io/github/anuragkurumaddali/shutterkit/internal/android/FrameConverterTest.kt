@@ -12,6 +12,7 @@ import io.github.anuragkurumaddali.shutterkit.Facing
 import io.github.anuragkurumaddali.shutterkit.Frame
 import io.github.anuragkurumaddali.shutterkit.Lens
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
 import org.junit.Test
 import java.nio.ByteBuffer
@@ -66,9 +67,20 @@ class FrameConverterTest {
         assertEquals(0x0000FF, rgb(first, 0, 39))
 
         val buffer = first.rgba
+        val columns = converter.columns
+        val rows = converter.rows
         val second = converter.convert(sensorImage(width = 80, height = 60, rotation = 90, timestamp = 7), BACK, longSide = 40)
         assertSame(buffer, second.rgba)
+        assertSame(columns, converter.columns)
+        assertSame(rows, converter.rows)
         assertEquals(7L, second.timestampNanos)
+
+        // A new rotation turns the frame round, so the tables are rebuilt; the buffer holds the same pixel count.
+        val turned = converter.convert(sensorImage(width = 80, height = 60, rotation = 0), BACK, longSide = 40)
+        assertNotSame(columns, converter.columns)
+        assertSame(buffer, turned.rgba)
+        assertEquals(40, turned.width)
+        assertEquals(0xFF0000, rgb(turned, 0, 0))
     }
 
     /** Builds what CameraX would hand over for [scene] when the buffer must be turned [rotation] clockwise. */

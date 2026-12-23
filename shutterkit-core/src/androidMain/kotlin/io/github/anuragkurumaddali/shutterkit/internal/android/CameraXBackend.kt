@@ -333,7 +333,11 @@ internal class CameraXBackend(
             try {
                 request.analyzer.analyze(frame)
             } catch (e: RuntimeException) {
-                logger.log(LogLevel.ERROR, "Frame analyzer threw; the frame was skipped", e)
+                // A throwing logger mustn't escape into CameraX's analysis callback either.
+                try {
+                    logger.log(LogLevel.ERROR, "Frame analyzer threw; the frame was skipped", e)
+                } catch (_: Exception) {
+                }
             }
         }
     }

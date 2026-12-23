@@ -79,6 +79,7 @@ public interface CameraSession {
      *
      * Frames arrive upright and unmirrored, scaled so their long side is [longSide] pixels, on one analysis thread.
      * If [analyzer] is still busy when a frame is ready, that frame is dropped.
+     * Changing [longSide] restarts the camera streams, so the state passes through [CameraState.Opening] again.
      *
      * @param maxFps Most frames per second to deliver. A ceiling, not a promise.
      * @param longSide Length of the frame's long side in pixels.
