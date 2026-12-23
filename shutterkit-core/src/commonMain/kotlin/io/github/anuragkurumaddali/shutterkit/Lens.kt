@@ -24,7 +24,7 @@ public enum class FlashMode { OFF, AUTO, ON }
  * How photos are processed.
  *
  * [AUTO] lets the phone choose its own processing, or none if it has no automatic mode. [NATURAL] skips extra
- * processing and favours quality over shutter speed. Both are always available. [HDR], [NIGHT] and [PORTRAIT]
+ * processing. Both are always available. [HDR], [NIGHT] and [PORTRAIT]
  * use the phone's own processing for them and are listed in [CameraCapabilities.captureModes] only on lenses
  * where the phone really supports them.
  */
