@@ -1,0 +1,47 @@
+# Copyright 2026 Anurag Kurumaddali
+# SPDX-License-Identifier: Apache-2.0
+#
+# GitHub's hosted macOS machines are sometimes all busy. A job that waits too long is cancelled
+# with "not acquired by Runner" and never runs at all. This re-runs those jobs, up to five
+# attempts, so a busy queue doesn't block a PR. It only calls the GitHub API: it never checks
+# out or runs code from the pull request.
+name: retry-stuck-jobs
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion == 'cancelled' || github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Re-run jobs that never got a machine
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          if [ "$ATTEMPT" -ge 5 ]; then echo "Still stuck after $ATTEMPT attempts; leaving it."; exit 0; fi
+          jobs=$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" --paginate)
+          if [ "$(echo "$jobs" | jq '[.jobs[] | select(.conclusion == "failure")] | length')" != "0" ]; then
+            echo "A job failed for real; not re-running."; exit 0
+          fi
+          stuck=0
+          for id in $(echo "$jobs" | jq -r '.jobs[] | select(.conclusion == "cancelled") | .id'); do
+            if gh api "repos/$REPO/check-runs/$id/annotations" --jq '.[].message' | grep -q "not acquired by Runner"; then
+              stuck=1
+            fi
+          done
+          if [ "$stuck" = 1 ]; then
+            echo "A job never got a machine; re-running (attempt $((ATTEMPT + 1)))."
+            gh run rerun "$RUN_ID" --failed -R "$REPO"
+          else
+            echo "Nothing stuck in the queue."
+          fi
