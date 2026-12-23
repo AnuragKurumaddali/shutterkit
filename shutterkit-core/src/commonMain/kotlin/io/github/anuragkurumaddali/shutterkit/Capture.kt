@@ -10,7 +10,8 @@ public sealed interface SaveLocation {
     /**
      * The phone's gallery: MediaStore on Android, the Photos library on iOS.
      *
-     * @property album The album to put it in, or null for the default place.
+     * @property album The album to put it in, or null for the default place. On iOS an album needs full photo library
+     *   access; with add-only access the photo is saved to the library without it.
      */
     public data class Gallery(val album: String? = null) : SaveLocation
 
@@ -41,7 +42,8 @@ public sealed interface PhotoResult {
     /**
      * The photo was written.
      *
-     * @property uri Where it was written: a `content://` or `file://` URI on Android.
+     * @property uri Where it was written: a `content://` or `file://` URI on Android; on iOS, `ph://` followed by the
+     *   Photos asset's local identifier, or a `file://` URI.
      * @property width Width of the upright photo in pixels.
      * @property height Height of the upright photo in pixels.
      */
