@@ -1,0 +1,41 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <ShutterKit:shutterkit-testing>
+final class io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession : io.github.anuragkurumaddali.shutterkit/CameraSession { // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession|null[0]
+    constructor <init>(io.github.anuragkurumaddali.shutterkit/CameraCapabilities = ...) // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.<init>|<init>(io.github.anuragkurumaddali.shutterkit.CameraCapabilities){}[0]
+
+    final val calls // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.calls|{}calls[0]
+        final fun <get-calls>(): kotlin.collections/List<kotlin/String> // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.calls.<get-calls>|<get-calls>(){}[0]
+    final val mode // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.mode|{}mode[0]
+        final fun <get-mode>(): kotlinx.coroutines.flow/StateFlow<io.github.anuragkurumaddali.shutterkit/CaptureMode> // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.mode.<get-mode>|<get-mode>(){}[0]
+    final val state // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.state|{}state[0]
+        final fun <get-state>(): kotlinx.coroutines.flow/StateFlow<io.github.anuragkurumaddali.shutterkit/CameraState> // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.state.<get-state>|<get-state>(){}[0]
+
+    final fun close() // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.close|close(){}[0]
+    final fun emitFrame(io.github.anuragkurumaddali.shutterkit/Frame) // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.emitFrame|emitFrame(io.github.anuragkurumaddali.shutterkit.Frame){}[0]
+    final fun fail(io.github.anuragkurumaddali.shutterkit/CameraError) // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.fail|fail(io.github.anuragkurumaddali.shutterkit.CameraError){}[0]
+    final fun setExposureAndWhiteBalanceLock(kotlin/Boolean) // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.setExposureAndWhiteBalanceLock|setExposureAndWhiteBalanceLock(kotlin.Boolean){}[0]
+    final fun setExposureCompensation(kotlin/Float) // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.setExposureCompensation|setExposureCompensation(kotlin.Float){}[0]
+    final fun setFlash(io.github.anuragkurumaddali.shutterkit/FlashMode) // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.setFlash|setFlash(io.github.anuragkurumaddali.shutterkit.FlashMode){}[0]
+    final fun setFocusPoint(io.github.anuragkurumaddali.shutterkit/NormalizedPoint?) // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.setFocusPoint|setFocusPoint(io.github.anuragkurumaddali.shutterkit.NormalizedPoint?){}[0]
+    final fun setFrameAnalyzer(io.github.anuragkurumaddali.shutterkit/FrameAnalyzer?, kotlin/Int, kotlin/Int) // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.setFrameAnalyzer|setFrameAnalyzer(io.github.anuragkurumaddali.shutterkit.FrameAnalyzer?;kotlin.Int;kotlin.Int){}[0]
+    final fun setLens(io.github.anuragkurumaddali.shutterkit/Lens) // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.setLens|setLens(io.github.anuragkurumaddali.shutterkit.Lens){}[0]
+    final fun setMode(io.github.anuragkurumaddali.shutterkit/CaptureMode): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.setMode|setMode(io.github.anuragkurumaddali.shutterkit.CaptureMode){}[0]
+    final fun setTorch(kotlin/Boolean) // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.setTorch|setTorch(kotlin.Boolean){}[0]
+    final fun setZoom(kotlin/Float) // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.setZoom|setZoom(kotlin.Float){}[0]
+    final fun startRecording(io.github.anuragkurumaddali.shutterkit/VideoOptions): io.github.anuragkurumaddali.shutterkit/Recording // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.startRecording|startRecording(io.github.anuragkurumaddali.shutterkit.VideoOptions){}[0]
+    final suspend fun takeBurst(kotlin/Int, io.github.anuragkurumaddali.shutterkit/PhotoOptions): kotlin.collections/List<io.github.anuragkurumaddali.shutterkit/PhotoResult> // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.takeBurst|takeBurst(kotlin.Int;io.github.anuragkurumaddali.shutterkit.PhotoOptions){}[0]
+    final suspend fun takePhoto(io.github.anuragkurumaddali.shutterkit/PhotoOptions): io.github.anuragkurumaddali.shutterkit/PhotoResult // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.takePhoto|takePhoto(io.github.anuragkurumaddali.shutterkit.PhotoOptions){}[0]
+
+    final object Companion { // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.Companion|null[0]
+        final val defaultCapabilities // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.Companion.defaultCapabilities|{}defaultCapabilities[0]
+            final fun <get-defaultCapabilities>(): io.github.anuragkurumaddali.shutterkit/CameraCapabilities // io.github.anuragkurumaddali.shutterkit.testing/FakeCameraSession.Companion.defaultCapabilities.<get-defaultCapabilities>|<get-defaultCapabilities>(){}[0]
+    }
+}
+
+final fun io.github.anuragkurumaddali.shutterkit.testing/testFrame(kotlin/Int, kotlin/Int, kotlin/Function2<kotlin/Int, kotlin/Int, kotlin/Int>): io.github.anuragkurumaddali.shutterkit/Frame // io.github.anuragkurumaddali.shutterkit.testing/testFrame|testFrame(kotlin.Int;kotlin.Int;kotlin.Function2<kotlin.Int,kotlin.Int,kotlin.Int>){}[0]

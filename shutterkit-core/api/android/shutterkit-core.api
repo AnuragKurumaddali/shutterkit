@@ -1,9 +1,248 @@
+public final class io/github/anuragkurumaddali/shutterkit/CameraCapabilities {
+	public fun <init> (Ljava/util/List;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;FLjava/util/Set;ZLjava/util/Set;ZZ)V
+	public final fun component1 ()Ljava/util/List;
+	public final fun component2 ()Lkotlin/ranges/ClosedFloatingPointRange;
+	public final fun component3 ()Lkotlin/ranges/ClosedFloatingPointRange;
+	public final fun component4 ()F
+	public final fun component5 ()Ljava/util/Set;
+	public final fun component6 ()Z
+	public final fun component7 ()Ljava/util/Set;
+	public final fun component8 ()Z
+	public final fun component9 ()Z
+	public final fun copy (Ljava/util/List;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;FLjava/util/Set;ZLjava/util/Set;ZZ)Lio/github/anuragkurumaddali/shutterkit/CameraCapabilities;
+	public static synthetic fun copy$default (Lio/github/anuragkurumaddali/shutterkit/CameraCapabilities;Ljava/util/List;Lkotlin/ranges/ClosedFloatingPointRange;Lkotlin/ranges/ClosedFloatingPointRange;FLjava/util/Set;ZLjava/util/Set;ZZILjava/lang/Object;)Lio/github/anuragkurumaddali/shutterkit/CameraCapabilities;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCaptureModes ()Ljava/util/Set;
+	public final fun getExposureRangeEv ()Lkotlin/ranges/ClosedFloatingPointRange;
+	public final fun getExposureStepEv ()F
+	public final fun getFlashModes ()Ljava/util/Set;
+	public final fun getHasTorch ()Z
+	public final fun getLenses ()Ljava/util/List;
+	public final fun getSupportsExposureLock ()Z
+	public final fun getSupportsWhiteBalanceLock ()Z
+	public final fun getZoomRange ()Lkotlin/ranges/ClosedFloatingPointRange;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/CameraConfig {
+	public fun <init> ()V
+	public fun <init> (Lio/github/anuragkurumaddali/shutterkit/Lens;Lio/github/anuragkurumaddali/shutterkit/CaptureMode;Lio/github/anuragkurumaddali/shutterkit/ShutterKitLogger;)V
+	public synthetic fun <init> (Lio/github/anuragkurumaddali/shutterkit/Lens;Lio/github/anuragkurumaddali/shutterkit/CaptureMode;Lio/github/anuragkurumaddali/shutterkit/ShutterKitLogger;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/anuragkurumaddali/shutterkit/Lens;
+	public final fun component2 ()Lio/github/anuragkurumaddali/shutterkit/CaptureMode;
+	public final fun component3 ()Lio/github/anuragkurumaddali/shutterkit/ShutterKitLogger;
+	public final fun copy (Lio/github/anuragkurumaddali/shutterkit/Lens;Lio/github/anuragkurumaddali/shutterkit/CaptureMode;Lio/github/anuragkurumaddali/shutterkit/ShutterKitLogger;)Lio/github/anuragkurumaddali/shutterkit/CameraConfig;
+	public static synthetic fun copy$default (Lio/github/anuragkurumaddali/shutterkit/CameraConfig;Lio/github/anuragkurumaddali/shutterkit/Lens;Lio/github/anuragkurumaddali/shutterkit/CaptureMode;Lio/github/anuragkurumaddali/shutterkit/ShutterKitLogger;ILjava/lang/Object;)Lio/github/anuragkurumaddali/shutterkit/CameraConfig;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLens ()Lio/github/anuragkurumaddali/shutterkit/Lens;
+	public final fun getLogger ()Lio/github/anuragkurumaddali/shutterkit/ShutterKitLogger;
+	public final fun getMode ()Lio/github/anuragkurumaddali/shutterkit/CaptureMode;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/CameraContext {
+	public fun <init> (Landroid/content/Context;Landroidx/lifecycle/LifecycleOwner;)V
+}
+
+public abstract interface class io/github/anuragkurumaddali/shutterkit/CameraError {
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/CameraError$CameraInUse : io/github/anuragkurumaddali/shutterkit/CameraError {
+	public static final field INSTANCE Lio/github/anuragkurumaddali/shutterkit/CameraError$CameraInUse;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/CameraError$NoCamera : io/github/anuragkurumaddali/shutterkit/CameraError {
+	public static final field INSTANCE Lio/github/anuragkurumaddali/shutterkit/CameraError$NoCamera;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/CameraError$NotReady : io/github/anuragkurumaddali/shutterkit/CameraError {
+	public static final field INSTANCE Lio/github/anuragkurumaddali/shutterkit/CameraError$NotReady;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/CameraError$PermissionDenied : io/github/anuragkurumaddali/shutterkit/CameraError {
+	public static final field INSTANCE Lio/github/anuragkurumaddali/shutterkit/CameraError$PermissionDenied;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/CameraError$Platform : io/github/anuragkurumaddali/shutterkit/CameraError {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/github/anuragkurumaddali/shutterkit/CameraError$Platform;
+	public static synthetic fun copy$default (Lio/github/anuragkurumaddali/shutterkit/CameraError$Platform;Ljava/lang/String;ILjava/lang/Object;)Lio/github/anuragkurumaddali/shutterkit/CameraError$Platform;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/CameraError$SessionClosed : io/github/anuragkurumaddali/shutterkit/CameraError {
+	public static final field INSTANCE Lio/github/anuragkurumaddali/shutterkit/CameraError$SessionClosed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/CameraError$StorageFailed : io/github/anuragkurumaddali/shutterkit/CameraError {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/github/anuragkurumaddali/shutterkit/CameraError$StorageFailed;
+	public static synthetic fun copy$default (Lio/github/anuragkurumaddali/shutterkit/CameraError$StorageFailed;Ljava/lang/String;ILjava/lang/Object;)Lio/github/anuragkurumaddali/shutterkit/CameraError$StorageFailed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/CameraError$Unsupported : io/github/anuragkurumaddali/shutterkit/CameraError {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/github/anuragkurumaddali/shutterkit/CameraError$Unsupported;
+	public static synthetic fun copy$default (Lio/github/anuragkurumaddali/shutterkit/CameraError$Unsupported;Ljava/lang/String;ILjava/lang/Object;)Lio/github/anuragkurumaddali/shutterkit/CameraError$Unsupported;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getWhat ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/github/anuragkurumaddali/shutterkit/CameraSession {
+	public abstract fun close ()V
+	public abstract fun getMode ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun setExposureAndWhiteBalanceLock (Z)V
+	public abstract fun setExposureCompensation (F)V
+	public abstract fun setFlash (Lio/github/anuragkurumaddali/shutterkit/FlashMode;)V
+	public abstract fun setFocusPoint (Lio/github/anuragkurumaddali/shutterkit/NormalizedPoint;)V
+	public abstract fun setFrameAnalyzer (Lio/github/anuragkurumaddali/shutterkit/FrameAnalyzer;II)V
+	public static synthetic fun setFrameAnalyzer$default (Lio/github/anuragkurumaddali/shutterkit/CameraSession;Lio/github/anuragkurumaddali/shutterkit/FrameAnalyzer;IIILjava/lang/Object;)V
+	public abstract fun setLens (Lio/github/anuragkurumaddali/shutterkit/Lens;)V
+	public abstract fun setMode (Lio/github/anuragkurumaddali/shutterkit/CaptureMode;)Z
+	public abstract fun setTorch (Z)V
+	public abstract fun setZoom (F)V
+	public abstract fun startRecording (Lio/github/anuragkurumaddali/shutterkit/VideoOptions;)Lio/github/anuragkurumaddali/shutterkit/Recording;
+	public static synthetic fun startRecording$default (Lio/github/anuragkurumaddali/shutterkit/CameraSession;Lio/github/anuragkurumaddali/shutterkit/VideoOptions;ILjava/lang/Object;)Lio/github/anuragkurumaddali/shutterkit/Recording;
+	public abstract fun takeBurst (ILio/github/anuragkurumaddali/shutterkit/PhotoOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun takeBurst$default (Lio/github/anuragkurumaddali/shutterkit/CameraSession;ILio/github/anuragkurumaddali/shutterkit/PhotoOptions;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public abstract fun takePhoto (Lio/github/anuragkurumaddali/shutterkit/PhotoOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun takePhoto$default (Lio/github/anuragkurumaddali/shutterkit/CameraSession;Lio/github/anuragkurumaddali/shutterkit/PhotoOptions;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/CameraSession$DefaultImpls {
+	public static synthetic fun setFrameAnalyzer$default (Lio/github/anuragkurumaddali/shutterkit/CameraSession;Lio/github/anuragkurumaddali/shutterkit/FrameAnalyzer;IIILjava/lang/Object;)V
+	public static synthetic fun startRecording$default (Lio/github/anuragkurumaddali/shutterkit/CameraSession;Lio/github/anuragkurumaddali/shutterkit/VideoOptions;ILjava/lang/Object;)Lio/github/anuragkurumaddali/shutterkit/Recording;
+	public static synthetic fun takeBurst$default (Lio/github/anuragkurumaddali/shutterkit/CameraSession;ILio/github/anuragkurumaddali/shutterkit/PhotoOptions;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun takePhoto$default (Lio/github/anuragkurumaddali/shutterkit/CameraSession;Lio/github/anuragkurumaddali/shutterkit/PhotoOptions;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/CameraSessionKt {
+	public static final fun CameraSession (Lio/github/anuragkurumaddali/shutterkit/CameraContext;Lio/github/anuragkurumaddali/shutterkit/CameraConfig;)Lio/github/anuragkurumaddali/shutterkit/CameraSession;
+	public static synthetic fun CameraSession$default (Lio/github/anuragkurumaddali/shutterkit/CameraContext;Lio/github/anuragkurumaddali/shutterkit/CameraConfig;ILjava/lang/Object;)Lio/github/anuragkurumaddali/shutterkit/CameraSession;
+}
+
+public abstract interface class io/github/anuragkurumaddali/shutterkit/CameraState {
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/CameraState$Closed : io/github/anuragkurumaddali/shutterkit/CameraState {
+	public static final field INSTANCE Lio/github/anuragkurumaddali/shutterkit/CameraState$Closed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/CameraState$Failed : io/github/anuragkurumaddali/shutterkit/CameraState {
+	public fun <init> (Lio/github/anuragkurumaddali/shutterkit/CameraError;)V
+	public final fun component1 ()Lio/github/anuragkurumaddali/shutterkit/CameraError;
+	public final fun copy (Lio/github/anuragkurumaddali/shutterkit/CameraError;)Lio/github/anuragkurumaddali/shutterkit/CameraState$Failed;
+	public static synthetic fun copy$default (Lio/github/anuragkurumaddali/shutterkit/CameraState$Failed;Lio/github/anuragkurumaddali/shutterkit/CameraError;ILjava/lang/Object;)Lio/github/anuragkurumaddali/shutterkit/CameraState$Failed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getError ()Lio/github/anuragkurumaddali/shutterkit/CameraError;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/CameraState$Opening : io/github/anuragkurumaddali/shutterkit/CameraState {
+	public static final field INSTANCE Lio/github/anuragkurumaddali/shutterkit/CameraState$Opening;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/CameraState$Ready : io/github/anuragkurumaddali/shutterkit/CameraState {
+	public fun <init> (Lio/github/anuragkurumaddali/shutterkit/Lens;Lio/github/anuragkurumaddali/shutterkit/CameraCapabilities;)V
+	public final fun component1 ()Lio/github/anuragkurumaddali/shutterkit/Lens;
+	public final fun component2 ()Lio/github/anuragkurumaddali/shutterkit/CameraCapabilities;
+	public final fun copy (Lio/github/anuragkurumaddali/shutterkit/Lens;Lio/github/anuragkurumaddali/shutterkit/CameraCapabilities;)Lio/github/anuragkurumaddali/shutterkit/CameraState$Ready;
+	public static synthetic fun copy$default (Lio/github/anuragkurumaddali/shutterkit/CameraState$Ready;Lio/github/anuragkurumaddali/shutterkit/Lens;Lio/github/anuragkurumaddali/shutterkit/CameraCapabilities;ILjava/lang/Object;)Lio/github/anuragkurumaddali/shutterkit/CameraState$Ready;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCapabilities ()Lio/github/anuragkurumaddali/shutterkit/CameraCapabilities;
+	public final fun getLens ()Lio/github/anuragkurumaddali/shutterkit/Lens;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/CaptureMode : java/lang/Enum {
+	public static final field AUTO Lio/github/anuragkurumaddali/shutterkit/CaptureMode;
+	public static final field HDR Lio/github/anuragkurumaddali/shutterkit/CaptureMode;
+	public static final field NATURAL Lio/github/anuragkurumaddali/shutterkit/CaptureMode;
+	public static final field NIGHT Lio/github/anuragkurumaddali/shutterkit/CaptureMode;
+	public static final field PORTRAIT Lio/github/anuragkurumaddali/shutterkit/CaptureMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/anuragkurumaddali/shutterkit/CaptureMode;
+	public static fun values ()[Lio/github/anuragkurumaddali/shutterkit/CaptureMode;
+}
+
+public abstract interface annotation class io/github/anuragkurumaddali/shutterkit/DelicateShutterKitApi : java/lang/annotation/Annotation {
+}
+
+public abstract interface annotation class io/github/anuragkurumaddali/shutterkit/ExperimentalShutterKitApi : java/lang/annotation/Annotation {
+}
+
 public final class io/github/anuragkurumaddali/shutterkit/Facing : java/lang/Enum {
 	public static final field BACK Lio/github/anuragkurumaddali/shutterkit/Facing;
 	public static final field FRONT Lio/github/anuragkurumaddali/shutterkit/Facing;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lio/github/anuragkurumaddali/shutterkit/Facing;
 	public static fun values ()[Lio/github/anuragkurumaddali/shutterkit/Facing;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/FlashMode : java/lang/Enum {
+	public static final field AUTO Lio/github/anuragkurumaddali/shutterkit/FlashMode;
+	public static final field OFF Lio/github/anuragkurumaddali/shutterkit/FlashMode;
+	public static final field ON Lio/github/anuragkurumaddali/shutterkit/FlashMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/anuragkurumaddali/shutterkit/FlashMode;
+	public static fun values ()[Lio/github/anuragkurumaddali/shutterkit/FlashMode;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/Frame {
+	public final fun getHeight ()I
+	public final fun getLens ()Lio/github/anuragkurumaddali/shutterkit/Lens;
+	public final fun getRgba ()[B
+	public final fun getTimestampNanos ()J
+	public final fun getWidth ()I
+}
+
+public abstract interface class io/github/anuragkurumaddali/shutterkit/FrameAnalyzer {
+	public abstract fun analyze (Lio/github/anuragkurumaddali/shutterkit/Frame;)V
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/FrameKt {
+	public static final fun getPlatformImage (Lio/github/anuragkurumaddali/shutterkit/Frame;)Lio/github/anuragkurumaddali/shutterkit/PlatformImage;
+}
+
+public abstract interface annotation class io/github/anuragkurumaddali/shutterkit/InternalShutterKitApi : java/lang/annotation/Annotation {
 }
 
 public final class io/github/anuragkurumaddali/shutterkit/Lens {
@@ -27,5 +266,179 @@ public final class io/github/anuragkurumaddali/shutterkit/LensType : java/lang/E
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lio/github/anuragkurumaddali/shutterkit/LensType;
 	public static fun values ()[Lio/github/anuragkurumaddali/shutterkit/LensType;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/LogLevel : java/lang/Enum {
+	public static final field DEBUG Lio/github/anuragkurumaddali/shutterkit/LogLevel;
+	public static final field ERROR Lio/github/anuragkurumaddali/shutterkit/LogLevel;
+	public static final field INFO Lio/github/anuragkurumaddali/shutterkit/LogLevel;
+	public static final field WARN Lio/github/anuragkurumaddali/shutterkit/LogLevel;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/anuragkurumaddali/shutterkit/LogLevel;
+	public static fun values ()[Lio/github/anuragkurumaddali/shutterkit/LogLevel;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/NormalizedPoint {
+	public fun <init> (FF)V
+	public final fun component1 ()F
+	public final fun component2 ()F
+	public final fun copy (FF)Lio/github/anuragkurumaddali/shutterkit/NormalizedPoint;
+	public static synthetic fun copy$default (Lio/github/anuragkurumaddali/shutterkit/NormalizedPoint;FFILjava/lang/Object;)Lio/github/anuragkurumaddali/shutterkit/NormalizedPoint;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getX ()F
+	public final fun getY ()F
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/PhotoOptions {
+	public fun <init> ()V
+	public fun <init> (Lio/github/anuragkurumaddali/shutterkit/SaveLocation;ZZ)V
+	public synthetic fun <init> (Lio/github/anuragkurumaddali/shutterkit/SaveLocation;ZZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/anuragkurumaddali/shutterkit/SaveLocation;
+	public final fun component2 ()Z
+	public final fun component3 ()Z
+	public final fun copy (Lio/github/anuragkurumaddali/shutterkit/SaveLocation;ZZ)Lio/github/anuragkurumaddali/shutterkit/PhotoOptions;
+	public static synthetic fun copy$default (Lio/github/anuragkurumaddali/shutterkit/PhotoOptions;Lio/github/anuragkurumaddali/shutterkit/SaveLocation;ZZILjava/lang/Object;)Lio/github/anuragkurumaddali/shutterkit/PhotoOptions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKeepMetadata ()Z
+	public final fun getMirrorFrontCamera ()Z
+	public final fun getSaveTo ()Lio/github/anuragkurumaddali/shutterkit/SaveLocation;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/github/anuragkurumaddali/shutterkit/PhotoResult {
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/PhotoResult$Failed : io/github/anuragkurumaddali/shutterkit/PhotoResult {
+	public fun <init> (Lio/github/anuragkurumaddali/shutterkit/CameraError;)V
+	public final fun component1 ()Lio/github/anuragkurumaddali/shutterkit/CameraError;
+	public final fun copy (Lio/github/anuragkurumaddali/shutterkit/CameraError;)Lio/github/anuragkurumaddali/shutterkit/PhotoResult$Failed;
+	public static synthetic fun copy$default (Lio/github/anuragkurumaddali/shutterkit/PhotoResult$Failed;Lio/github/anuragkurumaddali/shutterkit/CameraError;ILjava/lang/Object;)Lio/github/anuragkurumaddali/shutterkit/PhotoResult$Failed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getError ()Lio/github/anuragkurumaddali/shutterkit/CameraError;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/PhotoResult$Saved : io/github/anuragkurumaddali/shutterkit/PhotoResult {
+	public fun <init> (Ljava/lang/String;II)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun copy (Ljava/lang/String;II)Lio/github/anuragkurumaddali/shutterkit/PhotoResult$Saved;
+	public static synthetic fun copy$default (Lio/github/anuragkurumaddali/shutterkit/PhotoResult$Saved;Ljava/lang/String;IIILjava/lang/Object;)Lio/github/anuragkurumaddali/shutterkit/PhotoResult$Saved;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHeight ()I
+	public final fun getUri ()Ljava/lang/String;
+	public final fun getWidth ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/PlatformImage {
+	public final fun getImageProxy ()Landroidx/camera/core/ImageProxy;
+}
+
+public abstract interface class io/github/anuragkurumaddali/shutterkit/Recording {
+	public abstract fun getElapsedMs ()Lkotlinx/coroutines/flow/StateFlow;
+	public abstract fun pause ()V
+	public abstract fun resume ()V
+	public abstract fun stop (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class io/github/anuragkurumaddali/shutterkit/SaveLocation {
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/SaveLocation$Directory : io/github/anuragkurumaddali/shutterkit/SaveLocation {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/github/anuragkurumaddali/shutterkit/SaveLocation$Directory;
+	public static synthetic fun copy$default (Lio/github/anuragkurumaddali/shutterkit/SaveLocation$Directory;Ljava/lang/String;ILjava/lang/Object;)Lio/github/anuragkurumaddali/shutterkit/SaveLocation$Directory;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPath ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/SaveLocation$Gallery : io/github/anuragkurumaddali/shutterkit/SaveLocation {
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lio/github/anuragkurumaddali/shutterkit/SaveLocation$Gallery;
+	public static synthetic fun copy$default (Lio/github/anuragkurumaddali/shutterkit/SaveLocation$Gallery;Ljava/lang/String;ILjava/lang/Object;)Lio/github/anuragkurumaddali/shutterkit/SaveLocation$Gallery;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAlbum ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/github/anuragkurumaddali/shutterkit/ShutterKitLogger {
+	public static final field Companion Lio/github/anuragkurumaddali/shutterkit/ShutterKitLogger$Companion;
+	public abstract fun log (Lio/github/anuragkurumaddali/shutterkit/LogLevel;Ljava/lang/String;Ljava/lang/Throwable;)V
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/ShutterKitLogger$Companion {
+	public final fun getNone ()Lio/github/anuragkurumaddali/shutterkit/ShutterKitLogger;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/VideoOptions {
+	public fun <init> ()V
+	public fun <init> (Lio/github/anuragkurumaddali/shutterkit/SaveLocation;ZLjava/lang/Long;)V
+	public synthetic fun <init> (Lio/github/anuragkurumaddali/shutterkit/SaveLocation;ZLjava/lang/Long;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lio/github/anuragkurumaddali/shutterkit/SaveLocation;
+	public final fun component2 ()Z
+	public final fun component3 ()Ljava/lang/Long;
+	public final fun copy (Lio/github/anuragkurumaddali/shutterkit/SaveLocation;ZLjava/lang/Long;)Lio/github/anuragkurumaddali/shutterkit/VideoOptions;
+	public static synthetic fun copy$default (Lio/github/anuragkurumaddali/shutterkit/VideoOptions;Lio/github/anuragkurumaddali/shutterkit/SaveLocation;ZLjava/lang/Long;ILjava/lang/Object;)Lio/github/anuragkurumaddali/shutterkit/VideoOptions;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMaxDurationMs ()Ljava/lang/Long;
+	public final fun getSaveTo ()Lio/github/anuragkurumaddali/shutterkit/SaveLocation;
+	public final fun getWithAudio ()Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/github/anuragkurumaddali/shutterkit/VideoResult {
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/VideoResult$Failed : io/github/anuragkurumaddali/shutterkit/VideoResult {
+	public fun <init> (Lio/github/anuragkurumaddali/shutterkit/CameraError;)V
+	public final fun component1 ()Lio/github/anuragkurumaddali/shutterkit/CameraError;
+	public final fun copy (Lio/github/anuragkurumaddali/shutterkit/CameraError;)Lio/github/anuragkurumaddali/shutterkit/VideoResult$Failed;
+	public static synthetic fun copy$default (Lio/github/anuragkurumaddali/shutterkit/VideoResult$Failed;Lio/github/anuragkurumaddali/shutterkit/CameraError;ILjava/lang/Object;)Lio/github/anuragkurumaddali/shutterkit/VideoResult$Failed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getError ()Lio/github/anuragkurumaddali/shutterkit/CameraError;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/VideoResult$Saved : io/github/anuragkurumaddali/shutterkit/VideoResult {
+	public fun <init> (Ljava/lang/String;J)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun copy (Ljava/lang/String;J)Lio/github/anuragkurumaddali/shutterkit/VideoResult$Saved;
+	public static synthetic fun copy$default (Lio/github/anuragkurumaddali/shutterkit/VideoResult$Saved;Ljava/lang/String;JILjava/lang/Object;)Lio/github/anuragkurumaddali/shutterkit/VideoResult$Saved;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDurationMs ()J
+	public final fun getUri ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/internal/FramesKt {
+	public static final fun newFrame (II[BJLio/github/anuragkurumaddali/shutterkit/Lens;)Lio/github/anuragkurumaddali/shutterkit/Frame;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/internal/backend/PreviewSurface {
+	public fun <init> (Landroidx/camera/core/Preview$SurfaceProvider;)V
+	public final fun getProvider ()Landroidx/camera/core/Preview$SurfaceProvider;
+}
+
+public abstract interface class io/github/anuragkurumaddali/shutterkit/internal/session/PreviewHost {
+	public abstract fun getDeviceRotationDegrees ()I
+	public abstract fun setPreviewSurface (Lio/github/anuragkurumaddali/shutterkit/internal/backend/PreviewSurface;)V
 }
 

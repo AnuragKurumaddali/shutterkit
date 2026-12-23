@@ -12,6 +12,9 @@ plugins {
 
 kotlin {
     explicitApi()
+    compilerOptions {
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
 
     // Public API dump in api/, checked by checkKotlinAbi (docs/architecture.md §14).
     @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
@@ -24,11 +27,17 @@ kotlin {
     iosSimulatorArm64()
 
     sourceSets {
+        all {
+            languageSettings.optIn("io.github.anuragkurumaddali.shutterkit.InternalShutterKitApi")
+        }
         commonMain.dependencies {
             api(projects.shutterkitCore)
             api(libs.compose.runtime)
             implementation(libs.compose.foundation)
             api(libs.compose.ui)
+        }
+        androidMain.dependencies {
+            implementation(libs.androidx.camera.view)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

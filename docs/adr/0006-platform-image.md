@@ -1,6 +1,6 @@
 # 0006: Platform image access as a delicate API
 
-Date: 2026-12-22 · Status: accepted
+Date: 2026-12-22 · Status: accepted, amended by 0008
 
 ## Decision
 Keep `Frame.platformImage` (`ImageProxy` on Android, `CVPixelBufferRef` on iOS) but mark it `@DelicateShutterKitApi`.

@@ -147,7 +147,7 @@ public class Frame internal constructor(...) {
     public val timestampNanos: Long
     public val lens: Lens
 }
-@DelicateShutterKitApi public expect class PlatformImage        // Android: androidx.camera.core.ImageProxy; iOS: CVPixelBufferRef
+@DelicateShutterKitApi public expect class PlatformImage        // wraps androidx.camera.core.ImageProxy on Android, CVPixelBufferRef on iOS (ADR 0008)
 @DelicateShutterKitApi public val Frame.platformImage: PlatformImage // valid only inside analyze()
 public fun interface FrameAnalyzer { public fun analyze(frame: Frame) }
 
@@ -270,7 +270,7 @@ Test-only dependencies are free to choose. A new runtime dependency needs an ADR
 Measured on a mid-range phone (Android: Pixel 6a class; iOS: iPhone 12 class), recorded in the release checklist:
 
 - Frame conversion to upright RGBA at 640 px long side: **≤ 4 ms**.
-- **No allocation per frame** in steady state: the RGBA buffer is pooled (two buffers).
+- **No allocation per frame** in steady state: one RGBA buffer is reused, since frames are delivered one at a time and are only valid inside `analyze()`.
 - Camera open after permission: **≤ 600 ms** to `Ready`.
 - No work on the main thread per frame.
 
@@ -284,7 +284,8 @@ No network access, no analytics, no crash reporting in the library. Nothing from
 |---|---|---|
 | Engine | Plain unit tests against a `FakeBackend` | `shutterkit-core/src/commonTest` (runs on JVM and iOS simulator) |
 | Policy maths | Plain unit tests | same |
-| Android frame conversion, EXIF | Robolectric with native graphics | `shutterkit-core/src/androidUnitTest` |
+| Android frame conversion | Plain JUnit against a fake `ImageProxy` (ADR 0009) | `shutterkit-core/src/androidUnitTest` |
+| Android EXIF writing | Instrumented tests on real saved photos (ADR 0009) | `shutterkit-core/src/androidInstrumentedTest`, CI |
 | iOS frame conversion | Tests on synthetic `CVPixelBuffer`s | `shutterkit-core/src/iosTest` |
 | CameraX backend end to end | Instrumented tests on the emulator's virtual camera | `shutterkit-core/src/androidInstrumentedTest`, CI |
 | Public API shape | ABI dump check | CI |
