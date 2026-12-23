@@ -148,6 +148,24 @@ class CameraXSessionTest {
     }
 
     @Test
+    fun reopeningTheSameCamera_isOnlyReadyOnceItReallyIs() = runBlocking {
+        // A new session on a camera the previous one just released must not report a leftover OPEN as ready.
+        repeat(5) {
+            awaitReady()
+            session.close()
+            session = CameraSession(CameraContext(context, owner))
+            val states = mutableListOf<CameraState>()
+            val watcher = launch(Dispatchers.Default) { session.state.collect { states += it } }
+            awaitReady()
+            val photo = session.takePhoto(PhotoOptions(saveTo = SaveLocation.Directory(photos.path)))
+            watcher.cancel()
+            assertTrue("$photo", photo is PhotoResult.Saved)
+            val firstReady = states.indexOfFirst { it is CameraState.Ready }
+            assertTrue("states: $states", states.drop(firstReady).all { it is CameraState.Ready })
+        }
+    }
+
+    @Test
     fun close_movesToClosed_andLaterPhotosFail() = runBlocking {
         awaitReady()
         session.close()

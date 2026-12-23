@@ -61,6 +61,7 @@ import kotlinx.coroutines.withContext
 import java.util.concurrent.Executor
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.math.roundToInt
@@ -90,7 +91,10 @@ internal class CameraXBackend(
     private var openInfo: CameraInfo? = null
     private var useCases: List<UseCase> = emptyList()
     private var imageCapture: ImageCapture? = null
-    private var analysis: ImageAnalysis? = null
+    @Volatile private var analysis: ImageAnalysis? = null
+
+    /** Whether Open has been reported for the current binding. See [analyze]. */
+    private val streaming = AtomicBoolean(false)
     private var analysisLongSide = DEFAULT_LONG_SIDE
     private var surface: PreviewSurface? = null
     private var flash = FlashMode.OFF
@@ -277,6 +281,7 @@ internal class CameraXBackend(
             .build()
         val analysis = analysisUseCase(analysisLongSide, rotation)
         val bound = listOf(preview, capture, analysis)
+        streaming.set(false)
         val camera = try {
             provider.bindToLifecycle(lifecycleOwner, info.cameraSelector, *bound.toTypedArray())
         } catch (e: IllegalArgumentException) {
@@ -312,11 +317,16 @@ internal class CameraXBackend(
             .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
             .setTargetRotation(rotation)
             .build()
-            .also { it.setAnalyzer(analysisExecutor, ::analyze) }
+            .also { useCase -> useCase.setAnalyzer(analysisExecutor) { image -> analyze(image, useCase) } }
     }
 
-    private fun analyze(image: ImageProxy) {
+    private fun analyze(image: ImageProxy, from: ImageAnalysis) {
         image.use {
+            // A frame left over from a previous binding says nothing about this one.
+            if (from !== analysis) return
+            // The camera state replays its last value, which can be a stale OPEN from the session before. A frame
+            // from this binding's own stream is the reliable sign that photos will work now.
+            if (streaming.compareAndSet(false, true)) events(BackendEvent.Open)
             val request = frameRequest ?: return
             if (!request.throttle.tryAcquire(image.imageInfo.timestamp)) return
             val frame = converter.convert(image, lens, request.longSide)
@@ -330,12 +340,11 @@ internal class CameraXBackend(
 
     private fun onCameraState(state: XCameraState) {
         val error = state.error
-        val event = when {
-            error != null && error.code != XCameraState.ERROR_OTHER_RECOVERABLE_ERROR -> BackendEvent.Failed(cameraFailure(error))
-            state.type == XCameraState.Type.OPEN -> BackendEvent.Open
-            else -> BackendEvent.Opening
-        }
-        events(event)
+        // OPEN is reported by the first frame instead; see analyze.
+        if (state.type == XCameraState.Type.OPEN && error == null) return
+        streaming.set(false)
+        val failed = error != null && error.code != XCameraState.ERROR_OTHER_RECOVERABLE_ERROR
+        events(if (failed) BackendEvent.Failed(cameraFailure(checkNotNull(error))) else BackendEvent.Opening)
     }
 
     private fun capabilities(info: CameraInfo): CameraCapabilities {
