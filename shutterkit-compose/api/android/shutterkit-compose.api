@@ -1,0 +1,8 @@
+public final class io/github/anuragkurumaddali/shutterkit/compose/PreviewFill : java/lang/Enum {
+	public static final field CROP Lio/github/anuragkurumaddali/shutterkit/compose/PreviewFill;
+	public static final field FIT Lio/github/anuragkurumaddali/shutterkit/compose/PreviewFill;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lio/github/anuragkurumaddali/shutterkit/compose/PreviewFill;
+	public static fun values ()[Lio/github/anuragkurumaddali/shutterkit/compose/PreviewFill;
+}
+
