@@ -32,6 +32,8 @@ import androidx.camera.core.UseCase
 import androidx.camera.core.resolutionselector.AspectRatioStrategy
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
+import androidx.camera.extensions.ExtensionMode
+import androidx.camera.extensions.ExtensionsManager
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
@@ -86,6 +88,7 @@ internal class CameraXBackend(
 
     private var events: (BackendEvent) -> Unit = {}
     private var provider: ProcessCameraProvider? = null
+    private var extensions: ExtensionsManager? = null
     private var infos: Map<String, CameraInfo> = emptyMap()
     private var camera: Camera? = null
     private var openInfo: CameraInfo? = null
@@ -98,6 +101,7 @@ internal class CameraXBackend(
     private var analysisLongSide = DEFAULT_LONG_SIDE
     private var surface: PreviewSurface? = null
     private var flash = FlashMode.OFF
+    private var mode: CaptureMode? = null
 
     @Volatile private var lens = Lens(Facing.BACK)
 
@@ -132,25 +136,29 @@ internal class CameraXBackend(
     }
 
     override suspend fun cameras(): List<CameraDescriptor> = withContext(main) {
-        val found = provider().availableCameraInfos.mapNotNull { info ->
+        val provider = provider()
+        val extensions = extensions(provider)
+        val found = provider.availableCameraInfos.mapNotNull { info ->
             val facing = when (info.lensFacing) {
                 CameraSelector.LENS_FACING_BACK -> Facing.BACK
                 CameraSelector.LENS_FACING_FRONT -> Facing.FRONT
                 else -> return@mapNotNull null
             }
-            CameraDescriptor(Camera2CameraInfo.from(info).cameraId, facing, info.intrinsicZoomRatio) to info
+            val id = Camera2CameraInfo.from(info).cameraId
+            CameraDescriptor(id, facing, info.intrinsicZoomRatio, offeredModes(extensions, info.cameraSelector)) to info
         }
         infos = found.associate { (descriptor, info) -> descriptor.id to info }
         found.map { it.first }
     }
 
-    override suspend fun open(id: String, lens: Lens): CameraCapabilities = withContext(main) {
+    override suspend fun open(id: String, lens: Lens, mode: CaptureMode?): CameraCapabilities = withContext(main) {
         if (context.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             throw BackendException(FailureReason.PERMISSION_DENIED, "The camera permission isn't granted")
         }
         val info = infos[id] ?: throw BackendException(FailureReason.NO_CAMERA, "Camera $id is gone")
         this@CameraXBackend.lens = lens
         openInfo = info
+        this@CameraXBackend.mode = mode
         bind(info)
         capabilities(info)
     }
@@ -165,8 +173,10 @@ internal class CameraXBackend(
         ioExecutor.shutdown()
     }
 
-    // Only AUTO is offered until capture modes land, and AUTO is CameraX without extensions.
-    override suspend fun setMode(mode: CaptureMode) = Unit
+    override suspend fun setMode(mode: CaptureMode?) = onMain {
+        this.mode = mode
+        openInfo?.let(::bind)
+    }
 
     override suspend fun setZoom(ratio: Float) = onMain { camera?.cameraControl?.setZoomRatio(ratio) }
 
@@ -263,6 +273,32 @@ internal class CameraXBackend(
         )
     }
 
+    private suspend fun extensions(provider: ProcessCameraProvider): ExtensionsManager? =
+        extensions ?: suspendCancellableCoroutine { continuation ->
+            val future = ExtensionsManager.getInstanceAsync(context, provider)
+            future.addListener(
+                {
+                    val manager = try {
+                        future.get()
+                    } catch (e: java.util.concurrent.ExecutionException) {
+                        log(LogLevel.WARN, "Camera extensions couldn't be loaded; only AUTO and NATURAL are offered", e.cause)
+                        null
+                    }
+                    extensions = manager
+                    continuation.resume(manager)
+                },
+                mainHandler::post,
+            )
+        }
+
+    /** Frames are always streamed, so an extension that can't run alongside image analysis isn't offered. */
+    private fun offeredModes(extensions: ExtensionsManager?, selector: CameraSelector): Set<CaptureMode> {
+        extensions ?: return emptySet()
+        return EXTENSION_MODES.filterValues {
+            extensions.isExtensionAvailable(selector, it) && extensions.isImageAnalysisSupported(selector, it)
+        }.keys
+    }
+
     private fun bind(info: CameraInfo) {
         val provider = provider ?: return
         unbind()
@@ -275,7 +311,13 @@ internal class CameraXBackend(
         preview.surfaceProvider = surface?.provider
         val capture = ImageCapture.Builder()
             .setResolutionSelector(fourByThree)
-            .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+            .setCaptureMode(
+                if (mode == CaptureMode.NATURAL) {
+                    ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY
+                } else {
+                    ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY
+                },
+            )
             .setFlashMode(flashMode(flash))
             .setTargetRotation(rotation)
             .build()
@@ -283,7 +325,13 @@ internal class CameraXBackend(
         val bound = listOf(preview, capture, analysis)
         streaming.set(false)
         val camera = try {
-            provider.bindToLifecycle(lifecycleOwner, info.cameraSelector, *bound.toTypedArray())
+            val extension = mode?.let(EXTENSION_MODES::get)
+            val selector = if (extension == null) {
+                info.cameraSelector
+            } else {
+                checkNotNull(extensions).getExtensionEnabledCameraSelector(info.cameraSelector, extension)
+            }
+            provider.bindToLifecycle(lifecycleOwner, selector, *bound.toTypedArray())
         } catch (e: IllegalArgumentException) {
             throw BackendException(FailureReason.UNSUPPORTED, e.message ?: "This camera can't run these streams", e)
         } catch (e: IllegalStateException) {
@@ -333,11 +381,7 @@ internal class CameraXBackend(
             try {
                 request.analyzer.analyze(frame)
             } catch (e: RuntimeException) {
-                // A throwing logger mustn't escape into CameraX's analysis callback either.
-                try {
-                    logger.log(LogLevel.ERROR, "Frame analyzer threw; the frame was skipped", e)
-                } catch (_: Exception) {
-                }
+                log(LogLevel.ERROR, "Frame analyzer threw; the frame was skipped", e)
             }
         }
     }
@@ -363,7 +407,7 @@ internal class CameraXBackend(
             exposureStepEv = step,
             flashModes = if (info.hasFlashUnit()) FlashMode.entries.toSet() else setOf(FlashMode.OFF),
             hasTorch = info.hasFlashUnit(),
-            captureModes = setOf(CaptureMode.AUTO),
+            captureModes = emptySet(),
             supportsExposureLock =
                 characteristics.getCameraCharacteristic(CameraCharacteristics.CONTROL_AE_LOCK_AVAILABLE) == true,
             supportsWhiteBalanceLock =
@@ -382,9 +426,25 @@ internal class CameraXBackend(
     }
 
     private suspend fun onMain(block: () -> Unit) = withContext(main) { block() }
+
+    private fun log(level: LogLevel, message: String, error: Throwable?) {
+        // A throwing logger mustn't escape into a CameraX callback.
+        try {
+            logger.log(level, message, error)
+        } catch (_: Exception) {
+        }
+    }
 }
 
 private const val DEFAULT_LONG_SIDE = 640
+
+/** The CameraX extension behind each capture mode that has one. NATURAL and the plain camera use none. */
+private val EXTENSION_MODES = mapOf(
+    CaptureMode.AUTO to ExtensionMode.AUTO,
+    CaptureMode.HDR to ExtensionMode.HDR,
+    CaptureMode.NIGHT to ExtensionMode.NIGHT,
+    CaptureMode.PORTRAIT to ExtensionMode.BOKEH,
+)
 
 private fun surfaceRotation(degrees: Int): Int = when (degrees) {
     90 -> Surface.ROTATION_90

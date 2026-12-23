@@ -24,7 +24,7 @@ import kotlinx.coroutines.delay
 internal class FakeBackend(
     var capabilities: CameraCapabilities = CAPABILITIES,
     var cameraList: List<CameraDescriptor> = listOf(
-        CameraDescriptor("back", Facing.BACK, 1f),
+        CameraDescriptor("back", Facing.BACK, 1f, modes = setOf(CaptureMode.AUTO, CaptureMode.NIGHT)),
         CameraDescriptor("front", Facing.FRONT, 1f),
     ),
     /** Report the camera open as soon as it is bound; off to keep a session in Opening. */
@@ -34,9 +34,11 @@ internal class FakeBackend(
     val zooms = mutableListOf<Float>()
     val exposures = mutableListOf<Float>()
     val photoRequests = mutableListOf<PhotoRequest>()
+    val openModes = mutableListOf<CaptureMode?>()
     var frameRequest: FrameRequest? = null
     var openFailure: Throwable? = null
     var photoFailure: Throwable? = null
+    var modeFailure: Throwable? = null
     var photoGate: CompletableDeferred<Unit>? = null
     var zoomDelayMs = 0L
     private var events: (BackendEvent) -> Unit = {}
@@ -52,8 +54,9 @@ internal class FakeBackend(
 
     override suspend fun cameras(): List<CameraDescriptor> = cameraList
 
-    override suspend fun open(id: String, lens: Lens): CameraCapabilities {
+    override suspend fun open(id: String, lens: Lens, mode: CaptureMode?): CameraCapabilities {
         calls += "open($id)"
+        openModes += mode
         openFailure?.let { throw it }
         if (openImmediately) events(BackendEvent.Open)
         return capabilities
@@ -63,8 +66,9 @@ internal class FakeBackend(
         calls += "close"
     }
 
-    override suspend fun setMode(mode: CaptureMode) {
+    override suspend fun setMode(mode: CaptureMode?) {
         calls += "setMode($mode)"
+        modeFailure?.let { throw it }
     }
 
     override suspend fun setZoom(ratio: Float) {
@@ -119,7 +123,7 @@ internal class FakeBackend(
             exposureStepEv = 1f / 3,
             flashModes = FlashMode.entries.toSet(),
             hasTorch = true,
-            captureModes = setOf(CaptureMode.AUTO, CaptureMode.NIGHT),
+            captureModes = emptySet(),
             supportsExposureLock = true,
             supportsWhiteBalanceLock = false,
         )

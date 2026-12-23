@@ -23,11 +23,11 @@ private class UnavailableBackend : CameraBackend {
 
     override suspend fun cameras(): List<CameraDescriptor> = unavailable()
 
-    override suspend fun open(id: String, lens: Lens): CameraCapabilities = unavailable()
+    override suspend fun open(id: String, lens: Lens, mode: CaptureMode?): CameraCapabilities = unavailable()
 
     override suspend fun close() = Unit
 
-    override suspend fun setMode(mode: CaptureMode) = Unit
+    override suspend fun setMode(mode: CaptureMode?) = Unit
 
     override suspend fun setZoom(ratio: Float) = Unit
 
