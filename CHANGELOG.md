@@ -13,6 +13,10 @@ All notable changes to ShutterKit are listed here. The format follows [Keep a Ch
 - `shutterkit-testing` with `FakeCameraSession` and `testFrame`.
 - The sample app shows the preview with lens, flash and zoom controls and a capture button.
 
+### Changed
+
+- `shutterkit-compose` needs Android API 24, because Compose Multiplatform 1.13 does. `shutterkit-core` and `shutterkit-testing` still run on API 23.
+
 ### Not yet
 
 - iOS sessions fail with `CameraError.Unsupported` until the AVFoundation backend lands.

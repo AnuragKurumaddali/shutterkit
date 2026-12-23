@@ -13,7 +13,7 @@ android {
     compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
     defaultConfig {
         applicationId = "io.github.anuragkurumaddali.shutterkit.sample"
-        minSdk = libs.versions.android.minSdk.get().toInt()
+        minSdk = libs.versions.android.composeMinSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
         versionName = "0.1.0"

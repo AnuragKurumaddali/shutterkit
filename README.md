@@ -22,7 +22,7 @@
 
 | Platform | Minimum | Built on |
 |---|---|---|
-| Android | API 23 | CameraX |
+| Android | API 23 (API 24 for `shutterkit-compose`) | CameraX |
 | iOS | 16.0 | AVFoundation |
 
 ## Contributing
