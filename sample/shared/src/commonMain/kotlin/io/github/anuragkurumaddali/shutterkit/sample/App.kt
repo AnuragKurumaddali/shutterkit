@@ -3,16 +3,126 @@
 
 package io.github.anuragkurumaddali.shutterkit.sample
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.anuragkurumaddali.shutterkit.CameraState
+import io.github.anuragkurumaddali.shutterkit.FlashMode
+import io.github.anuragkurumaddali.shutterkit.Lens
+import io.github.anuragkurumaddali.shutterkit.PhotoResult
+import io.github.anuragkurumaddali.shutterkit.compose.CameraPreview
+import io.github.anuragkurumaddali.shutterkit.compose.rememberCameraSession
+import kotlinx.coroutines.launch
+
+private val label = TextStyle(color = Color.White, fontSize = 14.sp)
 
 @Composable
 fun App() {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        BasicText("ShutterKit sample")
+    val session = rememberCameraSession()
+    val state by session.state.collectAsState()
+    val ready = state as? CameraState.Ready
+    var flash by remember { mutableStateOf(FlashMode.OFF) }
+    var zoom by remember { mutableStateOf(1f) }
+    var message by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
+        CameraPreview(session, Modifier.fillMaxSize(), onTap = { session.setFocusPoint(it) })
+
+        BasicText(
+            text = when (val s = state) {
+                is CameraState.Failed -> "Camera failed: ${s.error}"
+                CameraState.Opening -> "Opening camera..."
+                CameraState.Closed -> "Camera closed"
+                is CameraState.Ready -> message
+            },
+            style = label,
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = 48.dp, start = 16.dp, end = 16.dp),
+        )
+
+        if (ready != null) {
+            val caps = ready.capabilities
+            Column(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(0.5f, 1f, 2f, 5f).filter { it in caps.zoomRange }.forEach { ratio ->
+                        Chip("${ratio}x", selected = zoom == ratio) {
+                            zoom = ratio
+                            session.setZoom(ratio)
+                        }
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                    Chip(lensName(ready.lens)) {
+                        val lenses = caps.lenses
+                        session.setLens(lenses[(lenses.indexOf(ready.lens) + 1) % lenses.size])
+                        zoom = 1f
+                    }
+                    Box(
+                        Modifier.size(72.dp).background(Color.White, CircleShape).clickable {
+                            scope.launch {
+                                message = when (val result = session.takePhoto()) {
+                                    is PhotoResult.Saved -> "Saved ${result.width} x ${result.height}"
+                                    is PhotoResult.Failed -> "Photo failed: ${result.error}"
+                                }
+                            }
+                        },
+                    )
+                    Chip("Flash ${flash.name.lowercase()}", enabled = caps.flashModes.size > 1) {
+                        val modes = caps.flashModes.toList()
+                        flash = modes[(modes.indexOf(flash) + 1) % modes.size]
+                        session.setFlash(flash)
+                    }
+                }
+            }
+        }
     }
 }
+
+@Composable
+fun PermissionNeeded(onAsk: () -> Unit) {
+    Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
+        Chip("Allow camera access", onClick = onAsk)
+    }
+}
+
+@Composable
+private fun Chip(text: String, selected: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
+    val background = if (selected) Color.White.copy(alpha = 0.4f) else Color.Black.copy(alpha = 0.5f)
+    BasicText(
+        text = text,
+        style = label.copy(color = if (enabled) Color.White else Color.Gray),
+        modifier = Modifier
+            .background(background, RoundedCornerShape(16.dp))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    )
+}
+
+private fun lensName(lens: Lens) = "${lens.facing.name.lowercase()} ${lens.type.name.lowercase().replace('_', '-')}"

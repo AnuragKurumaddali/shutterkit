@@ -16,3 +16,25 @@ public enum class LensType { WIDE, ULTRA_WIDE, TELEPHOTO }
  * @property type The lens on that side. Defaults to the main wide camera.
  */
 public data class Lens(val facing: Facing, val type: LensType = LensType.WIDE)
+
+/** What the flash does when a photo is taken. */
+public enum class FlashMode { OFF, AUTO, ON }
+
+/**
+ * How photos are processed.
+ *
+ * [AUTO] is always available. The others are listed in [CameraCapabilities.captureModes] only on lenses
+ * where the phone really supports them.
+ */
+public enum class CaptureMode { AUTO, NATURAL, HDR, NIGHT, PORTRAIT }
+
+/**
+ * A point in the camera image, each axis from 0 to 1 with the origin at the top left.
+ *
+ * Points are always in the upright, unmirrored image of the current lens, the same space as [Frame],
+ * so a point found by analysing a frame can be passed straight to [CameraSession.setFocusPoint].
+ *
+ * @property x Distance from the left edge, 0 to 1.
+ * @property y Distance from the top edge, 0 to 1.
+ */
+public data class NormalizedPoint(val x: Float, val y: Float)

@@ -7,11 +7,14 @@ Thanks for helping out. Bug reports, fixes and new camera features are all welco
 You need JDK 17, the Android SDK and, for the iOS side, a Mac with Xcode.
 
 ```sh
-# Android: unit tests for both modules, plus the sample app
-./gradlew :shutterkit-core:testDebugUnitTest :shutterkit-compose:testDebugUnitTest :sample:androidApp:assembleDebug
+# Android: unit tests for every module, plus the sample app
+./gradlew :shutterkit-core:testDebugUnitTest :shutterkit-compose:testDebugUnitTest :shutterkit-testing:testDebugUnitTest :sample:androidApp:assembleDebug
+
+# Android: the CameraX backend end to end, on a running emulator or a connected phone
+./gradlew :shutterkit-core:connectedDebugAndroidTest
 
 # iOS: tests on the simulator
-./gradlew :shutterkit-core:iosSimulatorArm64Test :shutterkit-compose:iosSimulatorArm64Test
+./gradlew :shutterkit-core:iosSimulatorArm64Test :shutterkit-compose:iosSimulatorArm64Test :shutterkit-testing:iosSimulatorArm64Test
 
 # iOS sample app (or open sample/iosApp/iosApp.xcodeproj in Xcode)
 xcodebuild -project sample/iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' build
@@ -19,7 +22,7 @@ xcodebuild -project sample/iosApp/iosApp.xcodeproj -scheme iosApp -destination '
 # API reference, written to build/dokka/html
 ./gradlew dokkaGenerate
 
-# Snapshot build of both libraries into ~/.m2, handy for trying a change in your own app
+# Snapshot build of the libraries into ~/.m2, handy for trying a change in your own app
 ./gradlew publishToMavenLocal
 ```
 

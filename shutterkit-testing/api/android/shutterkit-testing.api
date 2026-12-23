@@ -1,0 +1,33 @@
+public final class io/github/anuragkurumaddali/shutterkit/testing/FakeCameraSession : io/github/anuragkurumaddali/shutterkit/CameraSession {
+	public static final field Companion Lio/github/anuragkurumaddali/shutterkit/testing/FakeCameraSession$Companion;
+	public fun <init> ()V
+	public fun <init> (Lio/github/anuragkurumaddali/shutterkit/CameraCapabilities;)V
+	public synthetic fun <init> (Lio/github/anuragkurumaddali/shutterkit/CameraCapabilities;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
+	public final fun emitFrame (Lio/github/anuragkurumaddali/shutterkit/Frame;)V
+	public final fun fail (Lio/github/anuragkurumaddali/shutterkit/CameraError;)V
+	public final fun getCalls ()Ljava/util/List;
+	public fun getMode ()Lkotlinx/coroutines/flow/StateFlow;
+	public fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public fun setExposureAndWhiteBalanceLock (Z)V
+	public fun setExposureCompensation (F)V
+	public fun setFlash (Lio/github/anuragkurumaddali/shutterkit/FlashMode;)V
+	public fun setFocusPoint (Lio/github/anuragkurumaddali/shutterkit/NormalizedPoint;)V
+	public fun setFrameAnalyzer (Lio/github/anuragkurumaddali/shutterkit/FrameAnalyzer;II)V
+	public fun setLens (Lio/github/anuragkurumaddali/shutterkit/Lens;)V
+	public fun setMode (Lio/github/anuragkurumaddali/shutterkit/CaptureMode;)Z
+	public fun setTorch (Z)V
+	public fun setZoom (F)V
+	public fun startRecording (Lio/github/anuragkurumaddali/shutterkit/VideoOptions;)Lio/github/anuragkurumaddali/shutterkit/Recording;
+	public fun takeBurst (ILio/github/anuragkurumaddali/shutterkit/PhotoOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun takePhoto (Lio/github/anuragkurumaddali/shutterkit/PhotoOptions;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/testing/FakeCameraSession$Companion {
+	public final fun getDefaultCapabilities ()Lio/github/anuragkurumaddali/shutterkit/CameraCapabilities;
+}
+
+public final class io/github/anuragkurumaddali/shutterkit/testing/TestFrameKt {
+	public static final fun testFrame (IILkotlin/jvm/functions/Function2;)Lio/github/anuragkurumaddali/shutterkit/Frame;
+}
+

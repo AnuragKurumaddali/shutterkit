@@ -6,6 +6,32 @@
 // - Show declarations: true
 
 // Library unique name: <ShutterKit:shutterkit-core>
+open annotation class io.github.anuragkurumaddali.shutterkit/DelicateShutterKitApi : kotlin/Annotation { // io.github.anuragkurumaddali.shutterkit/DelicateShutterKitApi|null[0]
+    constructor <init>() // io.github.anuragkurumaddali.shutterkit/DelicateShutterKitApi.<init>|<init>(){}[0]
+}
+
+open annotation class io.github.anuragkurumaddali.shutterkit/ExperimentalShutterKitApi : kotlin/Annotation { // io.github.anuragkurumaddali.shutterkit/ExperimentalShutterKitApi|null[0]
+    constructor <init>() // io.github.anuragkurumaddali.shutterkit/ExperimentalShutterKitApi.<init>|<init>(){}[0]
+}
+
+open annotation class io.github.anuragkurumaddali.shutterkit/InternalShutterKitApi : kotlin/Annotation { // io.github.anuragkurumaddali.shutterkit/InternalShutterKitApi|null[0]
+    constructor <init>() // io.github.anuragkurumaddali.shutterkit/InternalShutterKitApi.<init>|<init>(){}[0]
+}
+
+final enum class io.github.anuragkurumaddali.shutterkit/CaptureMode : kotlin/Enum<io.github.anuragkurumaddali.shutterkit/CaptureMode> { // io.github.anuragkurumaddali.shutterkit/CaptureMode|null[0]
+    enum entry AUTO // io.github.anuragkurumaddali.shutterkit/CaptureMode.AUTO|null[0]
+    enum entry HDR // io.github.anuragkurumaddali.shutterkit/CaptureMode.HDR|null[0]
+    enum entry NATURAL // io.github.anuragkurumaddali.shutterkit/CaptureMode.NATURAL|null[0]
+    enum entry NIGHT // io.github.anuragkurumaddali.shutterkit/CaptureMode.NIGHT|null[0]
+    enum entry PORTRAIT // io.github.anuragkurumaddali.shutterkit/CaptureMode.PORTRAIT|null[0]
+
+    final val entries // io.github.anuragkurumaddali.shutterkit/CaptureMode.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.anuragkurumaddali.shutterkit/CaptureMode> // io.github.anuragkurumaddali.shutterkit/CaptureMode.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.anuragkurumaddali.shutterkit/CaptureMode // io.github.anuragkurumaddali.shutterkit/CaptureMode.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.anuragkurumaddali.shutterkit/CaptureMode> // io.github.anuragkurumaddali.shutterkit/CaptureMode.values|values#static(){}[0]
+}
+
 final enum class io.github.anuragkurumaddali.shutterkit/Facing : kotlin/Enum<io.github.anuragkurumaddali.shutterkit/Facing> { // io.github.anuragkurumaddali.shutterkit/Facing|null[0]
     enum entry BACK // io.github.anuragkurumaddali.shutterkit/Facing.BACK|null[0]
     enum entry FRONT // io.github.anuragkurumaddali.shutterkit/Facing.FRONT|null[0]
@@ -15,6 +41,18 @@ final enum class io.github.anuragkurumaddali.shutterkit/Facing : kotlin/Enum<io.
 
     final fun valueOf(kotlin/String): io.github.anuragkurumaddali.shutterkit/Facing // io.github.anuragkurumaddali.shutterkit/Facing.valueOf|valueOf#static(kotlin.String){}[0]
     final fun values(): kotlin/Array<io.github.anuragkurumaddali.shutterkit/Facing> // io.github.anuragkurumaddali.shutterkit/Facing.values|values#static(){}[0]
+}
+
+final enum class io.github.anuragkurumaddali.shutterkit/FlashMode : kotlin/Enum<io.github.anuragkurumaddali.shutterkit/FlashMode> { // io.github.anuragkurumaddali.shutterkit/FlashMode|null[0]
+    enum entry AUTO // io.github.anuragkurumaddali.shutterkit/FlashMode.AUTO|null[0]
+    enum entry OFF // io.github.anuragkurumaddali.shutterkit/FlashMode.OFF|null[0]
+    enum entry ON // io.github.anuragkurumaddali.shutterkit/FlashMode.ON|null[0]
+
+    final val entries // io.github.anuragkurumaddali.shutterkit/FlashMode.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.anuragkurumaddali.shutterkit/FlashMode> // io.github.anuragkurumaddali.shutterkit/FlashMode.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.anuragkurumaddali.shutterkit/FlashMode // io.github.anuragkurumaddali.shutterkit/FlashMode.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.anuragkurumaddali.shutterkit/FlashMode> // io.github.anuragkurumaddali.shutterkit/FlashMode.values|values#static(){}[0]
 }
 
 final enum class io.github.anuragkurumaddali.shutterkit/LensType : kotlin/Enum<io.github.anuragkurumaddali.shutterkit/LensType> { // io.github.anuragkurumaddali.shutterkit/LensType|null[0]
@@ -27,6 +65,356 @@ final enum class io.github.anuragkurumaddali.shutterkit/LensType : kotlin/Enum<i
 
     final fun valueOf(kotlin/String): io.github.anuragkurumaddali.shutterkit/LensType // io.github.anuragkurumaddali.shutterkit/LensType.valueOf|valueOf#static(kotlin.String){}[0]
     final fun values(): kotlin/Array<io.github.anuragkurumaddali.shutterkit/LensType> // io.github.anuragkurumaddali.shutterkit/LensType.values|values#static(){}[0]
+}
+
+final enum class io.github.anuragkurumaddali.shutterkit/LogLevel : kotlin/Enum<io.github.anuragkurumaddali.shutterkit/LogLevel> { // io.github.anuragkurumaddali.shutterkit/LogLevel|null[0]
+    enum entry DEBUG // io.github.anuragkurumaddali.shutterkit/LogLevel.DEBUG|null[0]
+    enum entry ERROR // io.github.anuragkurumaddali.shutterkit/LogLevel.ERROR|null[0]
+    enum entry INFO // io.github.anuragkurumaddali.shutterkit/LogLevel.INFO|null[0]
+    enum entry WARN // io.github.anuragkurumaddali.shutterkit/LogLevel.WARN|null[0]
+
+    final val entries // io.github.anuragkurumaddali.shutterkit/LogLevel.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.anuragkurumaddali.shutterkit/LogLevel> // io.github.anuragkurumaddali.shutterkit/LogLevel.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.anuragkurumaddali.shutterkit/LogLevel // io.github.anuragkurumaddali.shutterkit/LogLevel.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.anuragkurumaddali.shutterkit/LogLevel> // io.github.anuragkurumaddali.shutterkit/LogLevel.values|values#static(){}[0]
+}
+
+abstract fun interface io.github.anuragkurumaddali.shutterkit/FrameAnalyzer { // io.github.anuragkurumaddali.shutterkit/FrameAnalyzer|null[0]
+    abstract fun analyze(io.github.anuragkurumaddali.shutterkit/Frame) // io.github.anuragkurumaddali.shutterkit/FrameAnalyzer.analyze|analyze(io.github.anuragkurumaddali.shutterkit.Frame){}[0]
+}
+
+abstract fun interface io.github.anuragkurumaddali.shutterkit/ShutterKitLogger { // io.github.anuragkurumaddali.shutterkit/ShutterKitLogger|null[0]
+    abstract fun log(io.github.anuragkurumaddali.shutterkit/LogLevel, kotlin/String, kotlin/Throwable?) // io.github.anuragkurumaddali.shutterkit/ShutterKitLogger.log|log(io.github.anuragkurumaddali.shutterkit.LogLevel;kotlin.String;kotlin.Throwable?){}[0]
+
+    final object Companion { // io.github.anuragkurumaddali.shutterkit/ShutterKitLogger.Companion|null[0]
+        final val None // io.github.anuragkurumaddali.shutterkit/ShutterKitLogger.Companion.None|{}None[0]
+            final fun <get-None>(): io.github.anuragkurumaddali.shutterkit/ShutterKitLogger // io.github.anuragkurumaddali.shutterkit/ShutterKitLogger.Companion.None.<get-None>|<get-None>(){}[0]
+    }
+}
+
+abstract interface io.github.anuragkurumaddali.shutterkit.internal.session/PreviewHost { // io.github.anuragkurumaddali.shutterkit.internal.session/PreviewHost|null[0]
+    abstract val deviceRotationDegrees // io.github.anuragkurumaddali.shutterkit.internal.session/PreviewHost.deviceRotationDegrees|{}deviceRotationDegrees[0]
+        abstract fun <get-deviceRotationDegrees>(): kotlin/Int // io.github.anuragkurumaddali.shutterkit.internal.session/PreviewHost.deviceRotationDegrees.<get-deviceRotationDegrees>|<get-deviceRotationDegrees>(){}[0]
+
+    abstract fun setPreviewSurface(io.github.anuragkurumaddali.shutterkit.internal.backend/PreviewSurface?) // io.github.anuragkurumaddali.shutterkit.internal.session/PreviewHost.setPreviewSurface|setPreviewSurface(io.github.anuragkurumaddali.shutterkit.internal.backend.PreviewSurface?){}[0]
+}
+
+abstract interface io.github.anuragkurumaddali.shutterkit/CameraSession { // io.github.anuragkurumaddali.shutterkit/CameraSession|null[0]
+    abstract val mode // io.github.anuragkurumaddali.shutterkit/CameraSession.mode|{}mode[0]
+        abstract fun <get-mode>(): kotlinx.coroutines.flow/StateFlow<io.github.anuragkurumaddali.shutterkit/CaptureMode> // io.github.anuragkurumaddali.shutterkit/CameraSession.mode.<get-mode>|<get-mode>(){}[0]
+    abstract val state // io.github.anuragkurumaddali.shutterkit/CameraSession.state|{}state[0]
+        abstract fun <get-state>(): kotlinx.coroutines.flow/StateFlow<io.github.anuragkurumaddali.shutterkit/CameraState> // io.github.anuragkurumaddali.shutterkit/CameraSession.state.<get-state>|<get-state>(){}[0]
+
+    abstract fun close() // io.github.anuragkurumaddali.shutterkit/CameraSession.close|close(){}[0]
+    abstract fun setExposureAndWhiteBalanceLock(kotlin/Boolean) // io.github.anuragkurumaddali.shutterkit/CameraSession.setExposureAndWhiteBalanceLock|setExposureAndWhiteBalanceLock(kotlin.Boolean){}[0]
+    abstract fun setExposureCompensation(kotlin/Float) // io.github.anuragkurumaddali.shutterkit/CameraSession.setExposureCompensation|setExposureCompensation(kotlin.Float){}[0]
+    abstract fun setFlash(io.github.anuragkurumaddali.shutterkit/FlashMode) // io.github.anuragkurumaddali.shutterkit/CameraSession.setFlash|setFlash(io.github.anuragkurumaddali.shutterkit.FlashMode){}[0]
+    abstract fun setFocusPoint(io.github.anuragkurumaddali.shutterkit/NormalizedPoint?) // io.github.anuragkurumaddali.shutterkit/CameraSession.setFocusPoint|setFocusPoint(io.github.anuragkurumaddali.shutterkit.NormalizedPoint?){}[0]
+    abstract fun setFrameAnalyzer(io.github.anuragkurumaddali.shutterkit/FrameAnalyzer?, kotlin/Int = ..., kotlin/Int = ...) // io.github.anuragkurumaddali.shutterkit/CameraSession.setFrameAnalyzer|setFrameAnalyzer(io.github.anuragkurumaddali.shutterkit.FrameAnalyzer?;kotlin.Int;kotlin.Int){}[0]
+    abstract fun setLens(io.github.anuragkurumaddali.shutterkit/Lens) // io.github.anuragkurumaddali.shutterkit/CameraSession.setLens|setLens(io.github.anuragkurumaddali.shutterkit.Lens){}[0]
+    abstract fun setMode(io.github.anuragkurumaddali.shutterkit/CaptureMode): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/CameraSession.setMode|setMode(io.github.anuragkurumaddali.shutterkit.CaptureMode){}[0]
+    abstract fun setTorch(kotlin/Boolean) // io.github.anuragkurumaddali.shutterkit/CameraSession.setTorch|setTorch(kotlin.Boolean){}[0]
+    abstract fun setZoom(kotlin/Float) // io.github.anuragkurumaddali.shutterkit/CameraSession.setZoom|setZoom(kotlin.Float){}[0]
+    abstract fun startRecording(io.github.anuragkurumaddali.shutterkit/VideoOptions = ...): io.github.anuragkurumaddali.shutterkit/Recording // io.github.anuragkurumaddali.shutterkit/CameraSession.startRecording|startRecording(io.github.anuragkurumaddali.shutterkit.VideoOptions){}[0]
+    abstract suspend fun takeBurst(kotlin/Int, io.github.anuragkurumaddali.shutterkit/PhotoOptions = ...): kotlin.collections/List<io.github.anuragkurumaddali.shutterkit/PhotoResult> // io.github.anuragkurumaddali.shutterkit/CameraSession.takeBurst|takeBurst(kotlin.Int;io.github.anuragkurumaddali.shutterkit.PhotoOptions){}[0]
+    abstract suspend fun takePhoto(io.github.anuragkurumaddali.shutterkit/PhotoOptions = ...): io.github.anuragkurumaddali.shutterkit/PhotoResult // io.github.anuragkurumaddali.shutterkit/CameraSession.takePhoto|takePhoto(io.github.anuragkurumaddali.shutterkit.PhotoOptions){}[0]
+}
+
+abstract interface io.github.anuragkurumaddali.shutterkit/Recording { // io.github.anuragkurumaddali.shutterkit/Recording|null[0]
+    abstract val elapsedMs // io.github.anuragkurumaddali.shutterkit/Recording.elapsedMs|{}elapsedMs[0]
+        abstract fun <get-elapsedMs>(): kotlinx.coroutines.flow/StateFlow<kotlin/Long> // io.github.anuragkurumaddali.shutterkit/Recording.elapsedMs.<get-elapsedMs>|<get-elapsedMs>(){}[0]
+
+    abstract fun pause() // io.github.anuragkurumaddali.shutterkit/Recording.pause|pause(){}[0]
+    abstract fun resume() // io.github.anuragkurumaddali.shutterkit/Recording.resume|resume(){}[0]
+    abstract suspend fun stop(): io.github.anuragkurumaddali.shutterkit/VideoResult // io.github.anuragkurumaddali.shutterkit/Recording.stop|stop(){}[0]
+}
+
+sealed interface io.github.anuragkurumaddali.shutterkit/CameraError { // io.github.anuragkurumaddali.shutterkit/CameraError|null[0]
+    final class Platform : io.github.anuragkurumaddali.shutterkit/CameraError { // io.github.anuragkurumaddali.shutterkit/CameraError.Platform|null[0]
+        constructor <init>(kotlin/String) // io.github.anuragkurumaddali.shutterkit/CameraError.Platform.<init>|<init>(kotlin.String){}[0]
+
+        final val message // io.github.anuragkurumaddali.shutterkit/CameraError.Platform.message|{}message[0]
+            final fun <get-message>(): kotlin/String // io.github.anuragkurumaddali.shutterkit/CameraError.Platform.message.<get-message>|<get-message>(){}[0]
+
+        final fun component1(): kotlin/String // io.github.anuragkurumaddali.shutterkit/CameraError.Platform.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): io.github.anuragkurumaddali.shutterkit/CameraError.Platform // io.github.anuragkurumaddali.shutterkit/CameraError.Platform.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/CameraError.Platform.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/CameraError.Platform.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/CameraError.Platform.toString|toString(){}[0]
+    }
+
+    final class StorageFailed : io.github.anuragkurumaddali.shutterkit/CameraError { // io.github.anuragkurumaddali.shutterkit/CameraError.StorageFailed|null[0]
+        constructor <init>(kotlin/String) // io.github.anuragkurumaddali.shutterkit/CameraError.StorageFailed.<init>|<init>(kotlin.String){}[0]
+
+        final val message // io.github.anuragkurumaddali.shutterkit/CameraError.StorageFailed.message|{}message[0]
+            final fun <get-message>(): kotlin/String // io.github.anuragkurumaddali.shutterkit/CameraError.StorageFailed.message.<get-message>|<get-message>(){}[0]
+
+        final fun component1(): kotlin/String // io.github.anuragkurumaddali.shutterkit/CameraError.StorageFailed.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): io.github.anuragkurumaddali.shutterkit/CameraError.StorageFailed // io.github.anuragkurumaddali.shutterkit/CameraError.StorageFailed.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/CameraError.StorageFailed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/CameraError.StorageFailed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/CameraError.StorageFailed.toString|toString(){}[0]
+    }
+
+    final class Unsupported : io.github.anuragkurumaddali.shutterkit/CameraError { // io.github.anuragkurumaddali.shutterkit/CameraError.Unsupported|null[0]
+        constructor <init>(kotlin/String) // io.github.anuragkurumaddali.shutterkit/CameraError.Unsupported.<init>|<init>(kotlin.String){}[0]
+
+        final val what // io.github.anuragkurumaddali.shutterkit/CameraError.Unsupported.what|{}what[0]
+            final fun <get-what>(): kotlin/String // io.github.anuragkurumaddali.shutterkit/CameraError.Unsupported.what.<get-what>|<get-what>(){}[0]
+
+        final fun component1(): kotlin/String // io.github.anuragkurumaddali.shutterkit/CameraError.Unsupported.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): io.github.anuragkurumaddali.shutterkit/CameraError.Unsupported // io.github.anuragkurumaddali.shutterkit/CameraError.Unsupported.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/CameraError.Unsupported.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/CameraError.Unsupported.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/CameraError.Unsupported.toString|toString(){}[0]
+    }
+
+    final object CameraInUse : io.github.anuragkurumaddali.shutterkit/CameraError { // io.github.anuragkurumaddali.shutterkit/CameraError.CameraInUse|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/CameraError.CameraInUse.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/CameraError.CameraInUse.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/CameraError.CameraInUse.toString|toString(){}[0]
+    }
+
+    final object NoCamera : io.github.anuragkurumaddali.shutterkit/CameraError { // io.github.anuragkurumaddali.shutterkit/CameraError.NoCamera|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/CameraError.NoCamera.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/CameraError.NoCamera.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/CameraError.NoCamera.toString|toString(){}[0]
+    }
+
+    final object NotReady : io.github.anuragkurumaddali.shutterkit/CameraError { // io.github.anuragkurumaddali.shutterkit/CameraError.NotReady|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/CameraError.NotReady.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/CameraError.NotReady.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/CameraError.NotReady.toString|toString(){}[0]
+    }
+
+    final object PermissionDenied : io.github.anuragkurumaddali.shutterkit/CameraError { // io.github.anuragkurumaddali.shutterkit/CameraError.PermissionDenied|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/CameraError.PermissionDenied.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/CameraError.PermissionDenied.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/CameraError.PermissionDenied.toString|toString(){}[0]
+    }
+
+    final object SessionClosed : io.github.anuragkurumaddali.shutterkit/CameraError { // io.github.anuragkurumaddali.shutterkit/CameraError.SessionClosed|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/CameraError.SessionClosed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/CameraError.SessionClosed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/CameraError.SessionClosed.toString|toString(){}[0]
+    }
+}
+
+sealed interface io.github.anuragkurumaddali.shutterkit/CameraState { // io.github.anuragkurumaddali.shutterkit/CameraState|null[0]
+    final class Failed : io.github.anuragkurumaddali.shutterkit/CameraState { // io.github.anuragkurumaddali.shutterkit/CameraState.Failed|null[0]
+        constructor <init>(io.github.anuragkurumaddali.shutterkit/CameraError) // io.github.anuragkurumaddali.shutterkit/CameraState.Failed.<init>|<init>(io.github.anuragkurumaddali.shutterkit.CameraError){}[0]
+
+        final val error // io.github.anuragkurumaddali.shutterkit/CameraState.Failed.error|{}error[0]
+            final fun <get-error>(): io.github.anuragkurumaddali.shutterkit/CameraError // io.github.anuragkurumaddali.shutterkit/CameraState.Failed.error.<get-error>|<get-error>(){}[0]
+
+        final fun component1(): io.github.anuragkurumaddali.shutterkit/CameraError // io.github.anuragkurumaddali.shutterkit/CameraState.Failed.component1|component1(){}[0]
+        final fun copy(io.github.anuragkurumaddali.shutterkit/CameraError = ...): io.github.anuragkurumaddali.shutterkit/CameraState.Failed // io.github.anuragkurumaddali.shutterkit/CameraState.Failed.copy|copy(io.github.anuragkurumaddali.shutterkit.CameraError){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/CameraState.Failed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/CameraState.Failed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/CameraState.Failed.toString|toString(){}[0]
+    }
+
+    final class Ready : io.github.anuragkurumaddali.shutterkit/CameraState { // io.github.anuragkurumaddali.shutterkit/CameraState.Ready|null[0]
+        constructor <init>(io.github.anuragkurumaddali.shutterkit/Lens, io.github.anuragkurumaddali.shutterkit/CameraCapabilities) // io.github.anuragkurumaddali.shutterkit/CameraState.Ready.<init>|<init>(io.github.anuragkurumaddali.shutterkit.Lens;io.github.anuragkurumaddali.shutterkit.CameraCapabilities){}[0]
+
+        final val capabilities // io.github.anuragkurumaddali.shutterkit/CameraState.Ready.capabilities|{}capabilities[0]
+            final fun <get-capabilities>(): io.github.anuragkurumaddali.shutterkit/CameraCapabilities // io.github.anuragkurumaddali.shutterkit/CameraState.Ready.capabilities.<get-capabilities>|<get-capabilities>(){}[0]
+        final val lens // io.github.anuragkurumaddali.shutterkit/CameraState.Ready.lens|{}lens[0]
+            final fun <get-lens>(): io.github.anuragkurumaddali.shutterkit/Lens // io.github.anuragkurumaddali.shutterkit/CameraState.Ready.lens.<get-lens>|<get-lens>(){}[0]
+
+        final fun component1(): io.github.anuragkurumaddali.shutterkit/Lens // io.github.anuragkurumaddali.shutterkit/CameraState.Ready.component1|component1(){}[0]
+        final fun component2(): io.github.anuragkurumaddali.shutterkit/CameraCapabilities // io.github.anuragkurumaddali.shutterkit/CameraState.Ready.component2|component2(){}[0]
+        final fun copy(io.github.anuragkurumaddali.shutterkit/Lens = ..., io.github.anuragkurumaddali.shutterkit/CameraCapabilities = ...): io.github.anuragkurumaddali.shutterkit/CameraState.Ready // io.github.anuragkurumaddali.shutterkit/CameraState.Ready.copy|copy(io.github.anuragkurumaddali.shutterkit.Lens;io.github.anuragkurumaddali.shutterkit.CameraCapabilities){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/CameraState.Ready.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/CameraState.Ready.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/CameraState.Ready.toString|toString(){}[0]
+    }
+
+    final object Closed : io.github.anuragkurumaddali.shutterkit/CameraState { // io.github.anuragkurumaddali.shutterkit/CameraState.Closed|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/CameraState.Closed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/CameraState.Closed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/CameraState.Closed.toString|toString(){}[0]
+    }
+
+    final object Opening : io.github.anuragkurumaddali.shutterkit/CameraState { // io.github.anuragkurumaddali.shutterkit/CameraState.Opening|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/CameraState.Opening.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/CameraState.Opening.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/CameraState.Opening.toString|toString(){}[0]
+    }
+}
+
+sealed interface io.github.anuragkurumaddali.shutterkit/PhotoResult { // io.github.anuragkurumaddali.shutterkit/PhotoResult|null[0]
+    final class Failed : io.github.anuragkurumaddali.shutterkit/PhotoResult { // io.github.anuragkurumaddali.shutterkit/PhotoResult.Failed|null[0]
+        constructor <init>(io.github.anuragkurumaddali.shutterkit/CameraError) // io.github.anuragkurumaddali.shutterkit/PhotoResult.Failed.<init>|<init>(io.github.anuragkurumaddali.shutterkit.CameraError){}[0]
+
+        final val error // io.github.anuragkurumaddali.shutterkit/PhotoResult.Failed.error|{}error[0]
+            final fun <get-error>(): io.github.anuragkurumaddali.shutterkit/CameraError // io.github.anuragkurumaddali.shutterkit/PhotoResult.Failed.error.<get-error>|<get-error>(){}[0]
+
+        final fun component1(): io.github.anuragkurumaddali.shutterkit/CameraError // io.github.anuragkurumaddali.shutterkit/PhotoResult.Failed.component1|component1(){}[0]
+        final fun copy(io.github.anuragkurumaddali.shutterkit/CameraError = ...): io.github.anuragkurumaddali.shutterkit/PhotoResult.Failed // io.github.anuragkurumaddali.shutterkit/PhotoResult.Failed.copy|copy(io.github.anuragkurumaddali.shutterkit.CameraError){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/PhotoResult.Failed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/PhotoResult.Failed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/PhotoResult.Failed.toString|toString(){}[0]
+    }
+
+    final class Saved : io.github.anuragkurumaddali.shutterkit/PhotoResult { // io.github.anuragkurumaddali.shutterkit/PhotoResult.Saved|null[0]
+        constructor <init>(kotlin/String, kotlin/Int, kotlin/Int) // io.github.anuragkurumaddali.shutterkit/PhotoResult.Saved.<init>|<init>(kotlin.String;kotlin.Int;kotlin.Int){}[0]
+
+        final val height // io.github.anuragkurumaddali.shutterkit/PhotoResult.Saved.height|{}height[0]
+            final fun <get-height>(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/PhotoResult.Saved.height.<get-height>|<get-height>(){}[0]
+        final val uri // io.github.anuragkurumaddali.shutterkit/PhotoResult.Saved.uri|{}uri[0]
+            final fun <get-uri>(): kotlin/String // io.github.anuragkurumaddali.shutterkit/PhotoResult.Saved.uri.<get-uri>|<get-uri>(){}[0]
+        final val width // io.github.anuragkurumaddali.shutterkit/PhotoResult.Saved.width|{}width[0]
+            final fun <get-width>(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/PhotoResult.Saved.width.<get-width>|<get-width>(){}[0]
+
+        final fun component1(): kotlin/String // io.github.anuragkurumaddali.shutterkit/PhotoResult.Saved.component1|component1(){}[0]
+        final fun component2(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/PhotoResult.Saved.component2|component2(){}[0]
+        final fun component3(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/PhotoResult.Saved.component3|component3(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/Int = ..., kotlin/Int = ...): io.github.anuragkurumaddali.shutterkit/PhotoResult.Saved // io.github.anuragkurumaddali.shutterkit/PhotoResult.Saved.copy|copy(kotlin.String;kotlin.Int;kotlin.Int){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/PhotoResult.Saved.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/PhotoResult.Saved.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/PhotoResult.Saved.toString|toString(){}[0]
+    }
+}
+
+sealed interface io.github.anuragkurumaddali.shutterkit/SaveLocation { // io.github.anuragkurumaddali.shutterkit/SaveLocation|null[0]
+    final class Directory : io.github.anuragkurumaddali.shutterkit/SaveLocation { // io.github.anuragkurumaddali.shutterkit/SaveLocation.Directory|null[0]
+        constructor <init>(kotlin/String) // io.github.anuragkurumaddali.shutterkit/SaveLocation.Directory.<init>|<init>(kotlin.String){}[0]
+
+        final val path // io.github.anuragkurumaddali.shutterkit/SaveLocation.Directory.path|{}path[0]
+            final fun <get-path>(): kotlin/String // io.github.anuragkurumaddali.shutterkit/SaveLocation.Directory.path.<get-path>|<get-path>(){}[0]
+
+        final fun component1(): kotlin/String // io.github.anuragkurumaddali.shutterkit/SaveLocation.Directory.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): io.github.anuragkurumaddali.shutterkit/SaveLocation.Directory // io.github.anuragkurumaddali.shutterkit/SaveLocation.Directory.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/SaveLocation.Directory.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/SaveLocation.Directory.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/SaveLocation.Directory.toString|toString(){}[0]
+    }
+
+    final class Gallery : io.github.anuragkurumaddali.shutterkit/SaveLocation { // io.github.anuragkurumaddali.shutterkit/SaveLocation.Gallery|null[0]
+        constructor <init>(kotlin/String? = ...) // io.github.anuragkurumaddali.shutterkit/SaveLocation.Gallery.<init>|<init>(kotlin.String?){}[0]
+
+        final val album // io.github.anuragkurumaddali.shutterkit/SaveLocation.Gallery.album|{}album[0]
+            final fun <get-album>(): kotlin/String? // io.github.anuragkurumaddali.shutterkit/SaveLocation.Gallery.album.<get-album>|<get-album>(){}[0]
+
+        final fun component1(): kotlin/String? // io.github.anuragkurumaddali.shutterkit/SaveLocation.Gallery.component1|component1(){}[0]
+        final fun copy(kotlin/String? = ...): io.github.anuragkurumaddali.shutterkit/SaveLocation.Gallery // io.github.anuragkurumaddali.shutterkit/SaveLocation.Gallery.copy|copy(kotlin.String?){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/SaveLocation.Gallery.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/SaveLocation.Gallery.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/SaveLocation.Gallery.toString|toString(){}[0]
+    }
+}
+
+sealed interface io.github.anuragkurumaddali.shutterkit/VideoResult { // io.github.anuragkurumaddali.shutterkit/VideoResult|null[0]
+    final class Failed : io.github.anuragkurumaddali.shutterkit/VideoResult { // io.github.anuragkurumaddali.shutterkit/VideoResult.Failed|null[0]
+        constructor <init>(io.github.anuragkurumaddali.shutterkit/CameraError) // io.github.anuragkurumaddali.shutterkit/VideoResult.Failed.<init>|<init>(io.github.anuragkurumaddali.shutterkit.CameraError){}[0]
+
+        final val error // io.github.anuragkurumaddali.shutterkit/VideoResult.Failed.error|{}error[0]
+            final fun <get-error>(): io.github.anuragkurumaddali.shutterkit/CameraError // io.github.anuragkurumaddali.shutterkit/VideoResult.Failed.error.<get-error>|<get-error>(){}[0]
+
+        final fun component1(): io.github.anuragkurumaddali.shutterkit/CameraError // io.github.anuragkurumaddali.shutterkit/VideoResult.Failed.component1|component1(){}[0]
+        final fun copy(io.github.anuragkurumaddali.shutterkit/CameraError = ...): io.github.anuragkurumaddali.shutterkit/VideoResult.Failed // io.github.anuragkurumaddali.shutterkit/VideoResult.Failed.copy|copy(io.github.anuragkurumaddali.shutterkit.CameraError){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/VideoResult.Failed.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/VideoResult.Failed.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/VideoResult.Failed.toString|toString(){}[0]
+    }
+
+    final class Saved : io.github.anuragkurumaddali.shutterkit/VideoResult { // io.github.anuragkurumaddali.shutterkit/VideoResult.Saved|null[0]
+        constructor <init>(kotlin/String, kotlin/Long) // io.github.anuragkurumaddali.shutterkit/VideoResult.Saved.<init>|<init>(kotlin.String;kotlin.Long){}[0]
+
+        final val durationMs // io.github.anuragkurumaddali.shutterkit/VideoResult.Saved.durationMs|{}durationMs[0]
+            final fun <get-durationMs>(): kotlin/Long // io.github.anuragkurumaddali.shutterkit/VideoResult.Saved.durationMs.<get-durationMs>|<get-durationMs>(){}[0]
+        final val uri // io.github.anuragkurumaddali.shutterkit/VideoResult.Saved.uri|{}uri[0]
+            final fun <get-uri>(): kotlin/String // io.github.anuragkurumaddali.shutterkit/VideoResult.Saved.uri.<get-uri>|<get-uri>(){}[0]
+
+        final fun component1(): kotlin/String // io.github.anuragkurumaddali.shutterkit/VideoResult.Saved.component1|component1(){}[0]
+        final fun component2(): kotlin/Long // io.github.anuragkurumaddali.shutterkit/VideoResult.Saved.component2|component2(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/Long = ...): io.github.anuragkurumaddali.shutterkit/VideoResult.Saved // io.github.anuragkurumaddali.shutterkit/VideoResult.Saved.copy|copy(kotlin.String;kotlin.Long){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/VideoResult.Saved.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/VideoResult.Saved.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/VideoResult.Saved.toString|toString(){}[0]
+    }
+}
+
+final class io.github.anuragkurumaddali.shutterkit.internal.backend/PreviewSurface { // io.github.anuragkurumaddali.shutterkit.internal.backend/PreviewSurface|null[0]
+    constructor <init>(platform.UIKit/UIView) // io.github.anuragkurumaddali.shutterkit.internal.backend/PreviewSurface.<init>|<init>(platform.UIKit.UIView){}[0]
+
+    final val view // io.github.anuragkurumaddali.shutterkit.internal.backend/PreviewSurface.view|{}view[0]
+        final fun <get-view>(): platform.UIKit/UIView // io.github.anuragkurumaddali.shutterkit.internal.backend/PreviewSurface.view.<get-view>|<get-view>(){}[0]
+}
+
+final class io.github.anuragkurumaddali.shutterkit/CameraCapabilities { // io.github.anuragkurumaddali.shutterkit/CameraCapabilities|null[0]
+    constructor <init>(kotlin.collections/List<io.github.anuragkurumaddali.shutterkit/Lens>, kotlin.ranges/ClosedFloatingPointRange<kotlin/Float>, kotlin.ranges/ClosedFloatingPointRange<kotlin/Float>, kotlin/Float, kotlin.collections/Set<io.github.anuragkurumaddali.shutterkit/FlashMode>, kotlin/Boolean, kotlin.collections/Set<io.github.anuragkurumaddali.shutterkit/CaptureMode>, kotlin/Boolean, kotlin/Boolean) // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.<init>|<init>(kotlin.collections.List<io.github.anuragkurumaddali.shutterkit.Lens>;kotlin.ranges.ClosedFloatingPointRange<kotlin.Float>;kotlin.ranges.ClosedFloatingPointRange<kotlin.Float>;kotlin.Float;kotlin.collections.Set<io.github.anuragkurumaddali.shutterkit.FlashMode>;kotlin.Boolean;kotlin.collections.Set<io.github.anuragkurumaddali.shutterkit.CaptureMode>;kotlin.Boolean;kotlin.Boolean){}[0]
+
+    final val captureModes // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.captureModes|{}captureModes[0]
+        final fun <get-captureModes>(): kotlin.collections/Set<io.github.anuragkurumaddali.shutterkit/CaptureMode> // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.captureModes.<get-captureModes>|<get-captureModes>(){}[0]
+    final val exposureRangeEv // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.exposureRangeEv|{}exposureRangeEv[0]
+        final fun <get-exposureRangeEv>(): kotlin.ranges/ClosedFloatingPointRange<kotlin/Float> // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.exposureRangeEv.<get-exposureRangeEv>|<get-exposureRangeEv>(){}[0]
+    final val exposureStepEv // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.exposureStepEv|{}exposureStepEv[0]
+        final fun <get-exposureStepEv>(): kotlin/Float // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.exposureStepEv.<get-exposureStepEv>|<get-exposureStepEv>(){}[0]
+    final val flashModes // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.flashModes|{}flashModes[0]
+        final fun <get-flashModes>(): kotlin.collections/Set<io.github.anuragkurumaddali.shutterkit/FlashMode> // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.flashModes.<get-flashModes>|<get-flashModes>(){}[0]
+    final val hasTorch // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.hasTorch|{}hasTorch[0]
+        final fun <get-hasTorch>(): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.hasTorch.<get-hasTorch>|<get-hasTorch>(){}[0]
+    final val lenses // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.lenses|{}lenses[0]
+        final fun <get-lenses>(): kotlin.collections/List<io.github.anuragkurumaddali.shutterkit/Lens> // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.lenses.<get-lenses>|<get-lenses>(){}[0]
+    final val supportsExposureLock // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.supportsExposureLock|{}supportsExposureLock[0]
+        final fun <get-supportsExposureLock>(): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.supportsExposureLock.<get-supportsExposureLock>|<get-supportsExposureLock>(){}[0]
+    final val supportsWhiteBalanceLock // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.supportsWhiteBalanceLock|{}supportsWhiteBalanceLock[0]
+        final fun <get-supportsWhiteBalanceLock>(): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.supportsWhiteBalanceLock.<get-supportsWhiteBalanceLock>|<get-supportsWhiteBalanceLock>(){}[0]
+    final val zoomRange // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.zoomRange|{}zoomRange[0]
+        final fun <get-zoomRange>(): kotlin.ranges/ClosedFloatingPointRange<kotlin/Float> // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.zoomRange.<get-zoomRange>|<get-zoomRange>(){}[0]
+
+    final fun component1(): kotlin.collections/List<io.github.anuragkurumaddali.shutterkit/Lens> // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.component1|component1(){}[0]
+    final fun component2(): kotlin.ranges/ClosedFloatingPointRange<kotlin/Float> // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.component2|component2(){}[0]
+    final fun component3(): kotlin.ranges/ClosedFloatingPointRange<kotlin/Float> // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.component3|component3(){}[0]
+    final fun component4(): kotlin/Float // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.component4|component4(){}[0]
+    final fun component5(): kotlin.collections/Set<io.github.anuragkurumaddali.shutterkit/FlashMode> // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.component5|component5(){}[0]
+    final fun component6(): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.component6|component6(){}[0]
+    final fun component7(): kotlin.collections/Set<io.github.anuragkurumaddali.shutterkit/CaptureMode> // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.component7|component7(){}[0]
+    final fun component8(): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.component8|component8(){}[0]
+    final fun component9(): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.component9|component9(){}[0]
+    final fun copy(kotlin.collections/List<io.github.anuragkurumaddali.shutterkit/Lens> = ..., kotlin.ranges/ClosedFloatingPointRange<kotlin/Float> = ..., kotlin.ranges/ClosedFloatingPointRange<kotlin/Float> = ..., kotlin/Float = ..., kotlin.collections/Set<io.github.anuragkurumaddali.shutterkit/FlashMode> = ..., kotlin/Boolean = ..., kotlin.collections/Set<io.github.anuragkurumaddali.shutterkit/CaptureMode> = ..., kotlin/Boolean = ..., kotlin/Boolean = ...): io.github.anuragkurumaddali.shutterkit/CameraCapabilities // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.copy|copy(kotlin.collections.List<io.github.anuragkurumaddali.shutterkit.Lens>;kotlin.ranges.ClosedFloatingPointRange<kotlin.Float>;kotlin.ranges.ClosedFloatingPointRange<kotlin.Float>;kotlin.Float;kotlin.collections.Set<io.github.anuragkurumaddali.shutterkit.FlashMode>;kotlin.Boolean;kotlin.collections.Set<io.github.anuragkurumaddali.shutterkit.CaptureMode>;kotlin.Boolean;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/CameraCapabilities.toString|toString(){}[0]
+}
+
+final class io.github.anuragkurumaddali.shutterkit/CameraConfig { // io.github.anuragkurumaddali.shutterkit/CameraConfig|null[0]
+    constructor <init>(io.github.anuragkurumaddali.shutterkit/Lens = ..., io.github.anuragkurumaddali.shutterkit/CaptureMode = ..., io.github.anuragkurumaddali.shutterkit/ShutterKitLogger = ...) // io.github.anuragkurumaddali.shutterkit/CameraConfig.<init>|<init>(io.github.anuragkurumaddali.shutterkit.Lens;io.github.anuragkurumaddali.shutterkit.CaptureMode;io.github.anuragkurumaddali.shutterkit.ShutterKitLogger){}[0]
+
+    final val lens // io.github.anuragkurumaddali.shutterkit/CameraConfig.lens|{}lens[0]
+        final fun <get-lens>(): io.github.anuragkurumaddali.shutterkit/Lens // io.github.anuragkurumaddali.shutterkit/CameraConfig.lens.<get-lens>|<get-lens>(){}[0]
+    final val logger // io.github.anuragkurumaddali.shutterkit/CameraConfig.logger|{}logger[0]
+        final fun <get-logger>(): io.github.anuragkurumaddali.shutterkit/ShutterKitLogger // io.github.anuragkurumaddali.shutterkit/CameraConfig.logger.<get-logger>|<get-logger>(){}[0]
+    final val mode // io.github.anuragkurumaddali.shutterkit/CameraConfig.mode|{}mode[0]
+        final fun <get-mode>(): io.github.anuragkurumaddali.shutterkit/CaptureMode // io.github.anuragkurumaddali.shutterkit/CameraConfig.mode.<get-mode>|<get-mode>(){}[0]
+
+    final fun component1(): io.github.anuragkurumaddali.shutterkit/Lens // io.github.anuragkurumaddali.shutterkit/CameraConfig.component1|component1(){}[0]
+    final fun component2(): io.github.anuragkurumaddali.shutterkit/CaptureMode // io.github.anuragkurumaddali.shutterkit/CameraConfig.component2|component2(){}[0]
+    final fun component3(): io.github.anuragkurumaddali.shutterkit/ShutterKitLogger // io.github.anuragkurumaddali.shutterkit/CameraConfig.component3|component3(){}[0]
+    final fun copy(io.github.anuragkurumaddali.shutterkit/Lens = ..., io.github.anuragkurumaddali.shutterkit/CaptureMode = ..., io.github.anuragkurumaddali.shutterkit/ShutterKitLogger = ...): io.github.anuragkurumaddali.shutterkit/CameraConfig // io.github.anuragkurumaddali.shutterkit/CameraConfig.copy|copy(io.github.anuragkurumaddali.shutterkit.Lens;io.github.anuragkurumaddali.shutterkit.CaptureMode;io.github.anuragkurumaddali.shutterkit.ShutterKitLogger){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/CameraConfig.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/CameraConfig.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/CameraConfig.toString|toString(){}[0]
+}
+
+final class io.github.anuragkurumaddali.shutterkit/CameraContext { // io.github.anuragkurumaddali.shutterkit/CameraContext|null[0]
+    constructor <init>() // io.github.anuragkurumaddali.shutterkit/CameraContext.<init>|<init>(){}[0]
+}
+
+final class io.github.anuragkurumaddali.shutterkit/Frame { // io.github.anuragkurumaddali.shutterkit/Frame|null[0]
+    final val height // io.github.anuragkurumaddali.shutterkit/Frame.height|{}height[0]
+        final fun <get-height>(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/Frame.height.<get-height>|<get-height>(){}[0]
+    final val lens // io.github.anuragkurumaddali.shutterkit/Frame.lens|{}lens[0]
+        final fun <get-lens>(): io.github.anuragkurumaddali.shutterkit/Lens // io.github.anuragkurumaddali.shutterkit/Frame.lens.<get-lens>|<get-lens>(){}[0]
+    final val rgba // io.github.anuragkurumaddali.shutterkit/Frame.rgba|{}rgba[0]
+        final fun <get-rgba>(): kotlin/ByteArray // io.github.anuragkurumaddali.shutterkit/Frame.rgba.<get-rgba>|<get-rgba>(){}[0]
+    final val timestampNanos // io.github.anuragkurumaddali.shutterkit/Frame.timestampNanos|{}timestampNanos[0]
+        final fun <get-timestampNanos>(): kotlin/Long // io.github.anuragkurumaddali.shutterkit/Frame.timestampNanos.<get-timestampNanos>|<get-timestampNanos>(){}[0]
+    final val width // io.github.anuragkurumaddali.shutterkit/Frame.width|{}width[0]
+        final fun <get-width>(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/Frame.width.<get-width>|<get-width>(){}[0]
 }
 
 final class io.github.anuragkurumaddali.shutterkit/Lens { // io.github.anuragkurumaddali.shutterkit/Lens|null[0]
@@ -44,3 +432,68 @@ final class io.github.anuragkurumaddali.shutterkit/Lens { // io.github.anuragkur
     final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/Lens.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/Lens.toString|toString(){}[0]
 }
+
+final class io.github.anuragkurumaddali.shutterkit/NormalizedPoint { // io.github.anuragkurumaddali.shutterkit/NormalizedPoint|null[0]
+    constructor <init>(kotlin/Float, kotlin/Float) // io.github.anuragkurumaddali.shutterkit/NormalizedPoint.<init>|<init>(kotlin.Float;kotlin.Float){}[0]
+
+    final val x // io.github.anuragkurumaddali.shutterkit/NormalizedPoint.x|{}x[0]
+        final fun <get-x>(): kotlin/Float // io.github.anuragkurumaddali.shutterkit/NormalizedPoint.x.<get-x>|<get-x>(){}[0]
+    final val y // io.github.anuragkurumaddali.shutterkit/NormalizedPoint.y|{}y[0]
+        final fun <get-y>(): kotlin/Float // io.github.anuragkurumaddali.shutterkit/NormalizedPoint.y.<get-y>|<get-y>(){}[0]
+
+    final fun component1(): kotlin/Float // io.github.anuragkurumaddali.shutterkit/NormalizedPoint.component1|component1(){}[0]
+    final fun component2(): kotlin/Float // io.github.anuragkurumaddali.shutterkit/NormalizedPoint.component2|component2(){}[0]
+    final fun copy(kotlin/Float = ..., kotlin/Float = ...): io.github.anuragkurumaddali.shutterkit/NormalizedPoint // io.github.anuragkurumaddali.shutterkit/NormalizedPoint.copy|copy(kotlin.Float;kotlin.Float){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/NormalizedPoint.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/NormalizedPoint.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/NormalizedPoint.toString|toString(){}[0]
+}
+
+final class io.github.anuragkurumaddali.shutterkit/PhotoOptions { // io.github.anuragkurumaddali.shutterkit/PhotoOptions|null[0]
+    constructor <init>(io.github.anuragkurumaddali.shutterkit/SaveLocation = ..., kotlin/Boolean = ..., kotlin/Boolean = ...) // io.github.anuragkurumaddali.shutterkit/PhotoOptions.<init>|<init>(io.github.anuragkurumaddali.shutterkit.SaveLocation;kotlin.Boolean;kotlin.Boolean){}[0]
+
+    final val keepMetadata // io.github.anuragkurumaddali.shutterkit/PhotoOptions.keepMetadata|{}keepMetadata[0]
+        final fun <get-keepMetadata>(): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/PhotoOptions.keepMetadata.<get-keepMetadata>|<get-keepMetadata>(){}[0]
+    final val mirrorFrontCamera // io.github.anuragkurumaddali.shutterkit/PhotoOptions.mirrorFrontCamera|{}mirrorFrontCamera[0]
+        final fun <get-mirrorFrontCamera>(): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/PhotoOptions.mirrorFrontCamera.<get-mirrorFrontCamera>|<get-mirrorFrontCamera>(){}[0]
+    final val saveTo // io.github.anuragkurumaddali.shutterkit/PhotoOptions.saveTo|{}saveTo[0]
+        final fun <get-saveTo>(): io.github.anuragkurumaddali.shutterkit/SaveLocation // io.github.anuragkurumaddali.shutterkit/PhotoOptions.saveTo.<get-saveTo>|<get-saveTo>(){}[0]
+
+    final fun component1(): io.github.anuragkurumaddali.shutterkit/SaveLocation // io.github.anuragkurumaddali.shutterkit/PhotoOptions.component1|component1(){}[0]
+    final fun component2(): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/PhotoOptions.component2|component2(){}[0]
+    final fun component3(): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/PhotoOptions.component3|component3(){}[0]
+    final fun copy(io.github.anuragkurumaddali.shutterkit/SaveLocation = ..., kotlin/Boolean = ..., kotlin/Boolean = ...): io.github.anuragkurumaddali.shutterkit/PhotoOptions // io.github.anuragkurumaddali.shutterkit/PhotoOptions.copy|copy(io.github.anuragkurumaddali.shutterkit.SaveLocation;kotlin.Boolean;kotlin.Boolean){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/PhotoOptions.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/PhotoOptions.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/PhotoOptions.toString|toString(){}[0]
+}
+
+final class io.github.anuragkurumaddali.shutterkit/PlatformImage { // io.github.anuragkurumaddali.shutterkit/PlatformImage|null[0]
+    final val pixelBuffer // io.github.anuragkurumaddali.shutterkit/PlatformImage.pixelBuffer|{}pixelBuffer[0]
+        final fun <get-pixelBuffer>(): kotlinx.cinterop/CPointer<cnames.structs/__CVBuffer> // io.github.anuragkurumaddali.shutterkit/PlatformImage.pixelBuffer.<get-pixelBuffer>|<get-pixelBuffer>(){}[0]
+}
+
+final class io.github.anuragkurumaddali.shutterkit/VideoOptions { // io.github.anuragkurumaddali.shutterkit/VideoOptions|null[0]
+    constructor <init>(io.github.anuragkurumaddali.shutterkit/SaveLocation = ..., kotlin/Boolean = ..., kotlin/Long? = ...) // io.github.anuragkurumaddali.shutterkit/VideoOptions.<init>|<init>(io.github.anuragkurumaddali.shutterkit.SaveLocation;kotlin.Boolean;kotlin.Long?){}[0]
+
+    final val maxDurationMs // io.github.anuragkurumaddali.shutterkit/VideoOptions.maxDurationMs|{}maxDurationMs[0]
+        final fun <get-maxDurationMs>(): kotlin/Long? // io.github.anuragkurumaddali.shutterkit/VideoOptions.maxDurationMs.<get-maxDurationMs>|<get-maxDurationMs>(){}[0]
+    final val saveTo // io.github.anuragkurumaddali.shutterkit/VideoOptions.saveTo|{}saveTo[0]
+        final fun <get-saveTo>(): io.github.anuragkurumaddali.shutterkit/SaveLocation // io.github.anuragkurumaddali.shutterkit/VideoOptions.saveTo.<get-saveTo>|<get-saveTo>(){}[0]
+    final val withAudio // io.github.anuragkurumaddali.shutterkit/VideoOptions.withAudio|{}withAudio[0]
+        final fun <get-withAudio>(): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/VideoOptions.withAudio.<get-withAudio>|<get-withAudio>(){}[0]
+
+    final fun component1(): io.github.anuragkurumaddali.shutterkit/SaveLocation // io.github.anuragkurumaddali.shutterkit/VideoOptions.component1|component1(){}[0]
+    final fun component2(): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/VideoOptions.component2|component2(){}[0]
+    final fun component3(): kotlin/Long? // io.github.anuragkurumaddali.shutterkit/VideoOptions.component3|component3(){}[0]
+    final fun copy(io.github.anuragkurumaddali.shutterkit/SaveLocation = ..., kotlin/Boolean = ..., kotlin/Long? = ...): io.github.anuragkurumaddali.shutterkit/VideoOptions // io.github.anuragkurumaddali.shutterkit/VideoOptions.copy|copy(io.github.anuragkurumaddali.shutterkit.SaveLocation;kotlin.Boolean;kotlin.Long?){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // io.github.anuragkurumaddali.shutterkit/VideoOptions.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // io.github.anuragkurumaddali.shutterkit/VideoOptions.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // io.github.anuragkurumaddali.shutterkit/VideoOptions.toString|toString(){}[0]
+}
+
+final val io.github.anuragkurumaddali.shutterkit/platformImage // io.github.anuragkurumaddali.shutterkit/platformImage|@io.github.anuragkurumaddali.shutterkit.Frame{}platformImage[0]
+    final fun (io.github.anuragkurumaddali.shutterkit/Frame).<get-platformImage>(): io.github.anuragkurumaddali.shutterkit/PlatformImage // io.github.anuragkurumaddali.shutterkit/platformImage.<get-platformImage>|<get-platformImage>@io.github.anuragkurumaddali.shutterkit.Frame(){}[0]
+
+final fun io.github.anuragkurumaddali.shutterkit.internal/newFrame(kotlin/Int, kotlin/Int, kotlin/ByteArray, kotlin/Long, io.github.anuragkurumaddali.shutterkit/Lens): io.github.anuragkurumaddali.shutterkit/Frame // io.github.anuragkurumaddali.shutterkit.internal/newFrame|newFrame(kotlin.Int;kotlin.Int;kotlin.ByteArray;kotlin.Long;io.github.anuragkurumaddali.shutterkit.Lens){}[0]
+final fun io.github.anuragkurumaddali.shutterkit/CameraSession(io.github.anuragkurumaddali.shutterkit/CameraContext, io.github.anuragkurumaddali.shutterkit/CameraConfig = ...): io.github.anuragkurumaddali.shutterkit/CameraSession // io.github.anuragkurumaddali.shutterkit/CameraSession|CameraSession(io.github.anuragkurumaddali.shutterkit.CameraContext;io.github.anuragkurumaddali.shutterkit.CameraConfig){}[0]
