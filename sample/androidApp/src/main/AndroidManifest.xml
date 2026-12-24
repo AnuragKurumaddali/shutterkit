@@ -4,6 +4,7 @@
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
     <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Gallery saves before Android 10 still go through shared storage. -->
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"

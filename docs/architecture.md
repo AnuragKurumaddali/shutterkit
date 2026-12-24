@@ -154,7 +154,7 @@ public fun interface FrameAnalyzer { public fun analyze(frame: Frame) }
 // The session
 public interface CameraSession {
     public val state: StateFlow<CameraState>
-    public val mode: StateFlow<CaptureMode>                // the mode really in use
+    public val mode: StateFlow<CaptureMode>                // the mode really in use (a recording may use the plain camera, ADR 0010)
     public fun setLens(lens: Lens)
     public fun setMode(mode: CaptureMode): Boolean         // false if the current lens doesn't support it; nothing changes
     public fun setZoom(ratio: Float)
@@ -216,7 +216,7 @@ public fun testFrame(width: Int, height: Int, fill: (x: Int, y: Int) -> Int /* 0
 - **One serial queue per session.** Commands run in the order they were called, one at a time, on a single-thread view of `Dispatchers.Default`. The backend hops to the main thread itself where the platform needs it (CameraX binding, some AVFoundation configuration), and that never shows in the API.
 - **`StateFlow`s** can be collected on any dispatcher. They are conflated: a collector sees the latest state, not every step.
 - **`suspend` functions** are main-safe and cancellable. If `takePhoto` is cancelled before the photo is written, nothing is saved. If it's cancelled after, the photo stays and `CancellationException` is thrown as usual.
-- **Frames** arrive on one dedicated analysis thread per session, never the main thread, one at a time. If your `analyze()` is still running when the next frame is ready, that frame is dropped (keep only the latest). `maxFps` is a ceiling, not a promise.
+- **Frames** arrive on one dedicated analysis thread per session, never the main thread, one at a time. If your `analyze()` is still running when the next frame is ready, that frame is dropped (keep only the latest). `maxFps` is a ceiling, not a promise. No frames arrive while a recording runs (ADR 0010).
 - **`Frame` is valid only during `analyze()`.** Its buffer is reused for the next frame.
 
 ## 6. Lifecycle
@@ -231,12 +231,13 @@ Closed ──open──▶ Opening ──ready──▶ Ready ──(setLens)─
 - `CameraSession(...)` opens the camera straight away. On Android it follows the given `LifecycleOwner`: stopped → camera released, state `Opening` again on start. On iOS it follows the app moving to the background and back.
 - `close()` is idempotent. It cancels work in flight (a pending `takePhoto` returns `Failed(SessionClosed)`, an active recording is stopped and saved), releases the camera, and moves to `Closed`. After it, setters do nothing, `takePhoto` returns `Failed(SessionClosed)`, and `setMode` returns `false`.
 - `Failed` is not final: a `setLens` call or the lifecycle starting again retries.
+- Starting and stopping a recording restarts the camera streams, so the state passes through `Opening`. Anything that restarts the camera (a lens or mode change, a new frame size, the lifecycle stopping) stops and saves an active recording first. See ADR 0010.
 - Captures before `Ready` return `Failed(NotReady)`. Setters before `Ready` are remembered and applied once ready.
 
 ## 7. Errors
 
 - **Runtime failures never throw across the API.** They come back as `CameraState.Failed`, `PhotoResult.Failed` or `VideoResult.Failed`, and are logged through `ShutterKitLogger`.
-- **Programmer errors throw `IllegalArgumentException`** immediately, at the call: `takeBurst` count outside 1..10, `maxFps` outside 1..60, `longSide` outside 64..4096, a `NormalizedPoint` outside 0..1.
+- **Programmer errors throw `IllegalArgumentException`** immediately, at the call: `takeBurst` count outside 1..10, `maxFps` outside 1..60, `longSide` outside 64..4096, a `NormalizedPoint` outside 0..1, a `maxDurationMs` of 0 or less.
 - **Out-of-range settings are clamped, not rejected:** zoom to `zoomRange`, exposure to `exposureRangeEv` and rounded to the nearest `exposureStepEv`.
 - Every platform exception is mapped to a `CameraError` in the backend. Unmapped ones become `CameraError.Platform(message)`.
 
@@ -245,6 +246,7 @@ Closed ──open──▶ Opening ──ready──▶ Ready ──(setLens)─
 - Every `NormalizedPoint` in the API is **0..1, origin top-left, in the upright, unmirrored image of the current lens.** The same convention as `Frame`. So a point found by analysing a frame can be passed straight to `setFocusPoint`.
 - The front camera's preview is mirrored for display only. `CameraPreview(onTap = …)` converts the tap back into image space, so callers never mirror anything themselves.
 - Photos and videos follow how the phone is physically held: a phone turned sideways on a tripod gives a landscape photo. Frames are always upright.
+- Videos have the same 4:3 aspect ratio as the preview and photos (ADR 0010).
 - Saved photos are not mirrored unless `mirrorFrontCamera = true`.
 
 ## 9. Permissions
