@@ -297,9 +297,18 @@ Required engine tests (names are fixed so reviewers can find them): `exposure_ro
 
 ## 14. Versioning and compatibility
 
-- Semantic versioning. Before 1.0, a minor release may break the API, and every break is listed under **Breaking** in `CHANGELOG.md`.
-- From 1.0: deprecate with `WARNING` in one minor release, `ERROR` in the next, remove in the one after. Never remove without a deprecation.
+- Semantic versioning. Before 1.0, a minor release may break the API, and every break is listed under **Breaking** in `CHANGELOG.md`. A public API is only removed or changed through the [deprecation path](#deprecations).
 - The public ABI is dumped to `shutterkit-*/api/` and checked in CI. A PR that changes it must update the dump, which makes the change visible in review.
+
+### Deprecations
+
+Nothing public is removed or changed without notice (ADR 0013). This covers the API itself; changes in what an existing feature does follow [Behaviour changes are opt-in](#behaviour-changes-are-opt-in).
+
+- Before 1.0: deprecate in one minor release, remove in a later minor release, and list the removal under **Breaking** in `CHANGELOG.md`.
+- From 1.0: deprecate with `WARNING` in one minor release, `ERROR` in the next, remove in the one after. Never remove without a deprecation.
+- Every `@Deprecated` has a `ReplaceWith`, or a message that names the replacement, and a line under **Deprecated** in `CHANGELOG.md`.
+- Patch releases (`release/X.Y`) never deprecate or remove anything.
+- If a PR's ABI dump diff removes or changes a public symbol, the PR names the release that deprecated it. Without that, the PR is rejected.
 
 ### Behaviour changes are opt-in
 
@@ -307,7 +316,7 @@ An app that upgrades ShutterKit and changes nothing in its own code sees the sam
 
 - A new feature that would change what an existing feature does (its defaults, its output, its timing, which mode or setting gets picked) ships off by default. Apps turn it on through the public API.
 - New things that sit beside what exists (a new API, mode or option) are fine, as long as nothing existing changes unless the app opts in.
-- Improving an existing feature is fine when its contract holds: same API, same defaults, same documented results. Bug fixes and better quality or speed go in `CHANGELOG.md` under **Changed** or **Fixed**.
+- Improving an existing feature is fine when its contract holds: same API (nothing removed or changed outside the [deprecation path](#deprecations)), same defaults, same documented results. Bug fixes and better quality or speed go in `CHANGELOG.md` under **Changed** or **Fixed**.
 - A behaviour change that can't be made opt-in is a breaking change. It needs an ADR, a **Breaking** entry in `CHANGELOG.md`, and a minor version bump before 1.0 (a major one from 1.0).
 
 ### Maintenance releases
@@ -315,7 +324,7 @@ An app that upgrades ShutterKit and changes nothing in its own code sees the sam
 - Every fix lands on `main` first, through a normal PR.
 - When an app pinned to an older release needs a fix without everything merged since, cut `release/X.Y` from the `vX.Y.0` tag, cherry-pick the fix in a PR against that branch, tag `vX.Y.Z` from it and publish it like any other release. Release branches are cut only when needed, not for every release.
 - `release/*` branches have the same protection as `main`, so they take PRs only.
-- Only fixes go to release branches, never new features.
+- Only fixes go to release branches, never new features, deprecations or removals.
 - Maintained lines before 1.0: the latest minor release, plus any older one a known app is pinned to.
 
 ## 15. Code rules
@@ -343,4 +352,5 @@ An app that upgrades ShutterKit and changes nothing in its own code sees the sam
 | Platform layer only translates (§3) | PR checklist |
 | Performance budgets, privacy (§11, §12) | Release checklist and PR checklist |
 | Behaviour changes are opt-in, fixes only on release branches (§14) | PR checklist; the `release/*` ruleset makes those branches PR only |
+| No removal without a deprecation, `ReplaceWith` on every deprecation (§14) | The ABI dump diff shows every removed or changed symbol; PR checklist |
 | Commit and PR text | `commit-hygiene` workflow |
