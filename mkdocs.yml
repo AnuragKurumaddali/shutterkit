@@ -1,0 +1,73 @@
+site_name: ShutterKit
+site_description: Kotlin Multiplatform camera library for Compose Multiplatform. CameraX on Android, AVFoundation on iOS.
+site_url: https://anuragkurumaddali.github.io/shutterkit/
+site_author: Anurag Kurumaddali
+repo_url: https://github.com/AnuragKurumaddali/shutterkit
+repo_name: AnuragKurumaddali/shutterkit
+edit_uri: edit/main/docs/
+copyright: Copyright 2026 Anurag Kurumaddali. Apache License 2.0.
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: black
+      accent: amber
+      toggle:
+        icon: material/brightness-7
+        name: Dark theme
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      accent: amber
+      toggle:
+        icon: material/brightness-4
+        name: Light theme
+  icon:
+    logo: material/camera-iris
+  features:
+    - content.code.copy
+    - navigation.footer
+    - navigation.sections
+    - search.suggest
+
+# The API reference is Dokka's output, copied into site/api by CI after this build.
+nav:
+  - Home: index.md
+  - Guide:
+      - Getting started: getting-started.md
+      - Capture modes: capture-modes.md
+      - Frame analysis: frame-analysis.md
+      - Video: video.md
+      - Permissions: permissions.md
+      - Orientation and coordinates: orientation.md
+      - Threads, lifecycle and errors: threading-and-errors.md
+      - Testing your app: testing.md
+  - API reference: https://anuragkurumaddali.github.io/shutterkit/api/
+  - Contributing:
+      - Architecture: architecture.md
+
+exclude_docs: |
+  requirements.txt
+  assets/social-preview.svg
+
+not_in_nav: |
+  adr/
+  release-checklist.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+validation:
+  links:
+    absolute_links: relative_to_docs
+    unrecognized_links: warn
