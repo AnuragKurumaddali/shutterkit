@@ -32,8 +32,8 @@ class MainActivity : ComponentActivity() {
     private fun hasCameraPermission() = checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
     private fun permissions(): Array<String> = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-        arrayOf(Manifest.permission.CAMERA, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO, Manifest.permission.WRITE_EXTERNAL_STORAGE)
     } else {
-        arrayOf(Manifest.permission.CAMERA)
+        arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
     }
 }

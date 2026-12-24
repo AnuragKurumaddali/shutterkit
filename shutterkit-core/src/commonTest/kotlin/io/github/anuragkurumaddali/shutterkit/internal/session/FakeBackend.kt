@@ -11,12 +11,15 @@ import io.github.anuragkurumaddali.shutterkit.Lens
 import io.github.anuragkurumaddali.shutterkit.LensType
 import io.github.anuragkurumaddali.shutterkit.NormalizedPoint
 import io.github.anuragkurumaddali.shutterkit.PhotoResult
+import io.github.anuragkurumaddali.shutterkit.VideoResult
 import io.github.anuragkurumaddali.shutterkit.internal.backend.BackendEvent
 import io.github.anuragkurumaddali.shutterkit.internal.backend.CameraBackend
 import io.github.anuragkurumaddali.shutterkit.internal.backend.CameraDescriptor
 import io.github.anuragkurumaddali.shutterkit.internal.backend.FrameRequest
 import io.github.anuragkurumaddali.shutterkit.internal.backend.PhotoRequest
 import io.github.anuragkurumaddali.shutterkit.internal.backend.PreviewSurface
+import io.github.anuragkurumaddali.shutterkit.internal.backend.RecordingEvent
+import io.github.anuragkurumaddali.shutterkit.internal.backend.VideoRequest
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 
@@ -41,12 +44,32 @@ internal class FakeBackend(
     var modeFailure: Throwable? = null
     var photoGate: CompletableDeferred<Unit>? = null
     var zoomDelayMs = 0L
+    val videoRequests = mutableListOf<VideoRequest>()
+    var recordingFailure: Throwable? = null
+
+    /** Holds [stopRecording] back until completed, as a platform finishing the file would. */
+    var stopGate: CompletableDeferred<Unit>? = null
+    private var recordingEvents: ((RecordingEvent) -> Unit)? = null
+    private var recordedMs = 0L
+    private var videos = 0
     private var events: (BackendEvent) -> Unit = {}
     private var photos = 0
 
     override val deviceRotationDegrees: Int = 0
 
     fun emit(event: BackendEvent) = events(event)
+
+    /** Reports [ms] recorded so far, as the platform does while recording. */
+    fun recorded(ms: Long) {
+        recordedMs = ms
+        recordingEvents?.invoke(RecordingEvent.Progress(ms))
+    }
+
+    /** Ends the recording the way the platform does on its own, for example when the app goes to the background. */
+    fun endRecording(event: RecordingEvent = saved()) {
+        recordingEvents?.invoke(event)
+        recordingEvents = null
+    }
 
     override fun attach(events: (BackendEvent) -> Unit) {
         this.events = events
@@ -114,6 +137,30 @@ internal class FakeBackend(
         photoFailure?.let { throw it }
         return PhotoResult.Saved("file:///photos/${++photos}.jpg", 4000, 3000)
     }
+
+    override suspend fun startRecording(request: VideoRequest, events: (RecordingEvent) -> Unit) {
+        calls += "startRecording"
+        videoRequests += request
+        recordingFailure?.let { throw it }
+        recordedMs = 0
+        recordingEvents = events
+    }
+
+    override suspend fun pauseRecording() {
+        calls += "pauseRecording"
+    }
+
+    override suspend fun resumeRecording() {
+        calls += "resumeRecording"
+    }
+
+    override suspend fun stopRecording() {
+        calls += "stopRecording"
+        stopGate?.await()
+        endRecording()
+    }
+
+    private fun saved() = RecordingEvent.Finished(VideoResult.Saved("file:///videos/${++videos}.mp4", recordedMs))
 
     companion object {
         val CAPABILITIES = CameraCapabilities(

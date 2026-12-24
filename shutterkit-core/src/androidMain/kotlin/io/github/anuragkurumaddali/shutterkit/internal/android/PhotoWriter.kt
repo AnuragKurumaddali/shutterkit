@@ -3,13 +3,9 @@
 
 package io.github.anuragkurumaddali.shutterkit.internal.android
 
-import android.Manifest
-import android.content.ContentValues
 import android.content.Context
-import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.net.Uri
-import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import androidx.camera.core.ImageCapture
@@ -19,27 +15,27 @@ import io.github.anuragkurumaddali.shutterkit.SaveLocation
 import io.github.anuragkurumaddali.shutterkit.internal.backend.BackendException
 import io.github.anuragkurumaddali.shutterkit.internal.backend.FailureReason
 import io.github.anuragkurumaddali.shutterkit.internal.backend.PhotoRequest
-import java.io.File
 import java.io.IOException
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 /** Where CameraX should write a photo, and the tidying up once it has. */
 internal class PhotoWriter(private val context: Context) {
     class Target(val options: ImageCapture.OutputFileOptions, val fileUri: Uri?)
 
     fun target(request: PhotoRequest): Target {
-        val name = "IMG_" + SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(Date())
+        val name = mediaName("IMG_")
         val metadata = ImageCapture.Metadata().apply { isReversedHorizontal = request.mirror }
         return when (val saveTo = request.saveTo) {
-            is SaveLocation.Gallery -> Target(galleryOptions(name, saveTo.album).setMetadata(metadata).build(), null)
+            is SaveLocation.Gallery -> {
+                val values = galleryValues(context, name, "image/jpeg", Environment.DIRECTORY_PICTURES, saveTo.album, "jpg")
+                val options = ImageCapture.OutputFileOptions.Builder(
+                    context.contentResolver,
+                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                    values,
+                )
+                Target(options.setMetadata(metadata).build(), null)
+            }
             is SaveLocation.Directory -> {
-                val dir = File(saveTo.path)
-                if (!dir.isDirectory && !dir.mkdirs()) throw BackendException(FailureReason.STORAGE, "Can't create ${dir.path}")
-                var file = File(dir, "$name.jpg")
-                var n = 1
-                while (file.exists()) file = File(dir, "${name}_${n++}.jpg")
+                val file = newFile(saveTo.path, name, "jpg")
                 Target(ImageCapture.OutputFileOptions.Builder(file).setMetadata(metadata).build(), Uri.fromFile(file))
             }
         }
@@ -56,40 +52,6 @@ internal class PhotoWriter(private val context: Context) {
         PhotoResult.Saved(uri.toString(), width, height)
     } catch (e: IOException) {
         throw BackendException(FailureReason.STORAGE, e.message ?: "Couldn't read the saved photo", e)
-    }
-
-    fun delete(uri: Uri) {
-        runCatching {
-            if (uri.scheme == "file") uri.path?.let { File(it).delete() } else context.contentResolver.delete(uri, null, null)
-        }
-    }
-
-    private fun galleryOptions(name: String, album: String?): ImageCapture.OutputFileOptions.Builder {
-        val values = ContentValues().apply {
-            put(MediaStore.Images.Media.DISPLAY_NAME, name)
-            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
-        }
-        val folder = listOfNotNull(Environment.DIRECTORY_PICTURES, album).joinToString("/")
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            values.put(MediaStore.Images.Media.RELATIVE_PATH, folder)
-        } else {
-            if (context.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
-                throw BackendException(
-                    FailureReason.PERMISSION_DENIED,
-                    "Saving to the gallery before Android 10 needs WRITE_EXTERNAL_STORAGE",
-                )
-            }
-            // Before scoped storage MediaStore has no relative path, so the album has to be a real directory.
-            @Suppress("DEPRECATION")
-            val dir = File(Environment.getExternalStorageDirectory(), folder).apply { mkdirs() }
-            @Suppress("DEPRECATION")
-            values.put(MediaStore.Images.Media.DATA, File(dir, "$name.jpg").path)
-        }
-        return ImageCapture.OutputFileOptions.Builder(
-            context.contentResolver,
-            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-            values,
-        )
     }
 
     private fun stripMetadata(uri: Uri) {

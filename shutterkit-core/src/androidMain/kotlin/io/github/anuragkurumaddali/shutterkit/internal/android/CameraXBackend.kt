@@ -4,11 +4,13 @@
 package io.github.anuragkurumaddali.shutterkit.internal.android
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CaptureRequest
 import android.hardware.display.DisplayManager
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.view.Display
@@ -20,6 +22,7 @@ import androidx.camera.camera2.interop.CaptureRequestOptions
 import androidx.camera.camera2.interop.ExperimentalCamera2Interop
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraInfo
+import androidx.camera.core.AspectRatio
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.FocusMeteringAction
 import androidx.camera.core.ImageAnalysis
@@ -35,6 +38,9 @@ import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.extensions.ExtensionMode
 import androidx.camera.extensions.ExtensionsManager
 import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.video.Recorder
+import androidx.camera.video.VideoCapture
+import androidx.camera.video.VideoRecordEvent
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
@@ -47,6 +53,7 @@ import io.github.anuragkurumaddali.shutterkit.LogLevel
 import io.github.anuragkurumaddali.shutterkit.NormalizedPoint
 import io.github.anuragkurumaddali.shutterkit.PhotoResult
 import io.github.anuragkurumaddali.shutterkit.ShutterKitLogger
+import io.github.anuragkurumaddali.shutterkit.VideoResult
 import io.github.anuragkurumaddali.shutterkit.internal.backend.BackendEvent
 import io.github.anuragkurumaddali.shutterkit.internal.backend.BackendException
 import io.github.anuragkurumaddali.shutterkit.internal.backend.CameraBackend
@@ -55,14 +62,18 @@ import io.github.anuragkurumaddali.shutterkit.internal.backend.FailureReason
 import io.github.anuragkurumaddali.shutterkit.internal.backend.FrameRequest
 import io.github.anuragkurumaddali.shutterkit.internal.backend.PhotoRequest
 import io.github.anuragkurumaddali.shutterkit.internal.backend.PreviewSurface
+import io.github.anuragkurumaddali.shutterkit.internal.backend.RecordingEvent
+import io.github.anuragkurumaddali.shutterkit.internal.backend.VideoRequest
 import io.github.anuragkurumaddali.shutterkit.internal.policy.displayRotationFor
 import io.github.anuragkurumaddali.shutterkit.internal.policy.uprightToSource
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.util.concurrent.Executor
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -72,6 +83,8 @@ import androidx.camera.core.CameraState as XCameraState
 /**
  * CameraX translation of [CameraBackend]. CameraX wants binding and LiveData on the main thread, so those calls
  * hop there; frames are converted on a dedicated analysis thread and saved photos are finished on an I/O thread.
+ * The video stream is bound only while a recording runs, in place of frame analysis, so it costs photos and frames
+ * nothing the rest of the time.
  */
 @OptIn(ExperimentalCamera2Interop::class)
 internal class CameraXBackend(
@@ -83,6 +96,14 @@ internal class CameraXBackend(
     private val main = Executor { mainHandler.post(it) }.asCoroutineDispatcher()
     private val analysisExecutor: ExecutorService = Executors.newSingleThreadExecutor { Thread(it, "ShutterKit analysis") }
     private val ioExecutor: ExecutorService = Executors.newSingleThreadExecutor { Thread(it, "ShutterKit photos") }
+
+    // A recording cut off by close() finalizes after the executor has shut down; CameraX mustn't crash on that.
+    private val videoEvents = Executor {
+        try {
+            ioExecutor.execute(it)
+        } catch (_: RejectedExecutionException) {
+        }
+    }
     private val photos = PhotoWriter(context)
     private val converter = FrameConverter()
 
@@ -94,6 +115,8 @@ internal class CameraXBackend(
     private var openInfo: CameraInfo? = null
     private var useCases: List<UseCase> = emptyList()
     private var imageCapture: ImageCapture? = null
+    private var videoCapture: VideoCapture<Recorder>? = null
+    private var video: ActiveVideo? = null
     @Volatile private var analysis: ImageAnalysis? = null
 
     /** Whether Open has been reported for the current binding. See [analyze]. */
@@ -123,6 +146,7 @@ internal class CameraXBackend(
             if (rotation == deviceRotationDegrees) return
             deviceRotationDegrees = rotation
             imageCapture?.targetRotation = surfaceRotation(rotation)
+            videoCapture?.targetRotation = surfaceRotation(rotation)
             analysis?.targetRotation = surfaceRotation(rotation)
         }
     }
@@ -246,7 +270,7 @@ internal class CameraXBackend(
                     override fun onImageSaved(output: ImageCapture.OutputFileResults) {
                         val saved = output.savedUri ?: target.fileUri
                         // Cancelled before the photo was written: nothing may be left behind.
-                        if (!continuation.isActive) saved?.let(photos::delete) else continuation.resume(saved)
+                        if (!continuation.isActive) saved?.let { deleteMedia(context, it) } else continuation.resume(saved)
                     }
 
                     override fun onError(exception: ImageCaptureException) {
@@ -257,6 +281,88 @@ internal class CameraXBackend(
         }
         uri ?: throw BackendException(FailureReason.STORAGE, "CameraX didn't say where the photo went")
         return withContext(ioExecutor.asCoroutineDispatcher()) { photos.finish(uri, request.keepMetadata) }
+    }
+
+    // RECORD_AUDIO is checked before audio is enabled.
+    @SuppressLint("MissingPermission")
+    override suspend fun startRecording(request: VideoRequest, events: (RecordingEvent) -> Unit) = onMain {
+        val info = openInfo ?: throw BackendException(FailureReason.PLATFORM, "No camera bound")
+        if (request.withAudio &&
+            context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
+        ) {
+            throw BackendException(FailureReason.PERMISSION_DENIED, "Recording sound needs the microphone permission")
+        }
+        // 4:3 like the other streams, so the video shows what the preview showed.
+        val recorder = Recorder.Builder().setAspectRatio(AspectRatio.RATIO_4_3).build()
+        val capture = VideoCapture.Builder(recorder).setTargetRotation(surfaceRotation(deviceRotationDegrees)).build()
+        val pending = pendingVideo(context, recorder, request.saveTo)
+        val finished = CompletableDeferred<Unit>()
+        val recording = try {
+            bind(info, capture)
+            (if (request.withAudio) pending.withAudioEnabled() else pending)
+                .start(videoEvents) { event -> onVideoEvent(event, capture, finished, recordingEvents = events) }
+        } catch (e: Exception) {
+            // Without a recording nothing would ever put the photo and frame streams back.
+            bind(info)
+            throw e
+        }
+        video = ActiveVideo(recording, finished)
+    }
+
+    override suspend fun pauseRecording() = onMain { video?.recording?.pause() }
+
+    override suspend fun resumeRecording() = onMain { video?.recording?.resume() }
+
+    override suspend fun stopRecording() {
+        val active = withContext(main) { video?.also { it.recording.stop() } } ?: return
+        active.finished.await()
+    }
+
+    private fun onVideoEvent(
+        event: VideoRecordEvent,
+        capture: VideoCapture<Recorder>,
+        finished: CompletableDeferred<Unit>,
+        recordingEvents: (RecordingEvent) -> Unit,
+    ) {
+        if (event !is VideoRecordEvent.Finalize) {
+            // No frames flow while recording, so video progress is what shows this binding is running. See analyze.
+            if (streaming.compareAndSet(false, true)) events(BackendEvent.Open)
+            recordingEvents(RecordingEvent.Progress(event.recordingStats.recordedDurationNanos / NANOS_PER_MILLI))
+            return
+        }
+        recordingEvents(videoOutcome(event))
+        mainHandler.post {
+            if (video?.finished === finished) video = null
+            // Back to the photo streams, unless the camera has already been rebound or released.
+            if (videoCapture === capture) {
+                openInfo?.let { info ->
+                    try {
+                        bind(info)
+                    } catch (e: BackendException) {
+                        events(BackendEvent.Failed(e))
+                    }
+                }
+            }
+            finished.complete(Unit)
+        }
+    }
+
+    private fun videoOutcome(event: VideoRecordEvent.Finalize): RecordingEvent {
+        val uri = event.outputResults.outputUri
+        if (uri != Uri.EMPTY && event.error in KEPT_VIDEO_ERRORS) {
+            return RecordingEvent.Finished(VideoResult.Saved(uri.toString(), event.recordingStats.recordedDurationNanos / NANOS_PER_MILLI))
+        }
+        // Whatever CameraX left behind isn't a playable video.
+        if (uri != Uri.EMPTY) deleteMedia(context, uri)
+        val storage = event.error == VideoRecordEvent.Finalize.ERROR_INSUFFICIENT_STORAGE ||
+            event.error == VideoRecordEvent.Finalize.ERROR_INVALID_OUTPUT_OPTIONS
+        return RecordingEvent.Failed(
+            BackendException(
+                if (storage) FailureReason.STORAGE else FailureReason.PLATFORM,
+                "CameraX couldn't record the video (error ${event.error})",
+                event.cause,
+            ),
+        )
     }
 
     private suspend fun provider(): ProcessCameraProvider = provider ?: suspendCancellableCoroutine { continuation ->
@@ -299,7 +405,7 @@ internal class CameraXBackend(
         }.keys
     }
 
-    private fun bind(info: CameraInfo) {
+    private fun bind(info: CameraInfo, video: VideoCapture<Recorder>? = null) {
         val provider = provider ?: return
         unbind()
         val rotation = surfaceRotation(deviceRotationDegrees)
@@ -321,11 +427,14 @@ internal class CameraXBackend(
             .setFlashMode(flashMode(flash))
             .setTargetRotation(rotation)
             .build()
-        val analysis = analysisUseCase(analysisLongSide, rotation)
-        val bound = listOf(preview, capture, analysis)
+        // CameraX can't run frame analysis next to a video stream on many cameras, the emulator's included, so
+        // frames pause while recording rather than recording working only on some phones.
+        val analysis = if (video == null) analysisUseCase(analysisLongSide, rotation) else null
+        val bound = listOfNotNull(preview, capture, analysis, video)
         streaming.set(false)
         val camera = try {
-            val extension = mode?.let(EXTENSION_MODES::get)
+            // CameraX extensions can't drive a video stream, so a recording uses the plain camera.
+            val extension = if (video == null) mode?.let(EXTENSION_MODES::get) else null
             val selector = if (extension == null) {
                 info.cameraSelector
             } else {
@@ -340,6 +449,7 @@ internal class CameraXBackend(
         this.camera = camera
         useCases = bound
         imageCapture = capture
+        videoCapture = video
         this.analysis = analysis
         camera.cameraInfo.cameraState.observeForever(stateObserver)
     }
@@ -350,6 +460,7 @@ internal class CameraXBackend(
         camera = null
         useCases = emptyList()
         imageCapture = null
+        videoCapture = null
         analysis = null
     }
 
@@ -437,6 +548,18 @@ internal class CameraXBackend(
 }
 
 private const val DEFAULT_LONG_SIDE = 640
+private const val NANOS_PER_MILLI = 1_000_000L
+
+/** Ways a recording can end early that still leave a finished, playable file. */
+private val KEPT_VIDEO_ERRORS = setOf(
+    VideoRecordEvent.Finalize.ERROR_NONE,
+    VideoRecordEvent.Finalize.ERROR_SOURCE_INACTIVE,
+    VideoRecordEvent.Finalize.ERROR_INSUFFICIENT_STORAGE,
+    VideoRecordEvent.Finalize.ERROR_DURATION_LIMIT_REACHED,
+    VideoRecordEvent.Finalize.ERROR_FILE_SIZE_LIMIT_REACHED,
+)
+
+private class ActiveVideo(val recording: androidx.camera.video.Recording, val finished: CompletableDeferred<Unit>)
 
 /** The CameraX extension behind each capture mode that has one. NATURAL and the plain camera use none. */
 private val EXTENSION_MODES = mapOf(
