@@ -9,9 +9,11 @@ All notable changes to ShutterKit are listed here. The format follows [Keep a Ch
 - Project setup: `shutterkit-core` and `shutterkit-compose` modules for Android and iOS, a sample app, CI and Maven Central publishing configuration.
 - The camera API: `CameraSession` with lens switching (wide, ultra-wide and telephoto where the phone has them), zoom, flash, torch, exposure compensation, focus and metering point, exposure and white balance lock, photos and bursts saved to the gallery or a directory, and a frame analyzer that hands over upright RGBA frames at a capped rate.
 - The Android implementation on CameraX, following the device's orientation for photos and frames.
-- `CameraPreview` and `rememberCameraSession` in `shutterkit-compose`, with taps converted to image coordinates. Android only for now.
+- The iOS implementation on AVFoundation: the photo session preset, unmirrored upright frames for both lenses, the wide lens on the phone's multi-camera device so zooming out and in reaches the ultra-wide and telephoto, photos saved to the Photos library (add-only access) or a directory, and orientation following the device.
+- `CameraPreview` and `rememberCameraSession` in `shutterkit-compose`, with taps converted to image coordinates.
 - `shutterkit-testing` with `FakeCameraSession` and `testFrame`.
-- The sample app shows the preview with lens, flash and zoom controls and a capture button.
+- The sample app shows the preview with lens, flash, zoom and capture mode controls and a capture button, on Android and iOS.
+- Capture modes on Android: `HDR`, `NIGHT` and `PORTRAIT` through CameraX Extensions on lenses whose phone supports them alongside frame analysis, `NATURAL` with no extra processing and quality-first capture, and `AUTO` using the phone's automatic extension where there is one. `CameraCapabilities.captureModes` lists only what the current lens supports, and a session opens straight into the requested mode.
 
 ### Changed
 
@@ -19,5 +21,5 @@ All notable changes to ShutterKit are listed here. The format follows [Keep a Ch
 
 ### Not yet
 
-- iOS sessions fail with `CameraError.Unsupported` until the AVFoundation backend lands.
-- Only `CaptureMode.AUTO` is offered, and `startRecording` returns `VideoResult.Failed(Unsupported)`.
+- Capture modes on iOS: only `AUTO` and `NATURAL` are offered there, and both take the same photo for now.
+- `startRecording` returns `VideoResult.Failed(Unsupported)`.

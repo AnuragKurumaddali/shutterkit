@@ -164,7 +164,7 @@ public class FakeCameraSession(
             exposureStepEv = 1f / 3,
             flashModes = FlashMode.entries.toSet(),
             hasTorch = true,
-            captureModes = setOf(CaptureMode.AUTO),
+            captureModes = setOf(CaptureMode.AUTO, CaptureMode.NATURAL),
             supportsExposureLock = true,
             supportsWhiteBalanceLock = true,
         )

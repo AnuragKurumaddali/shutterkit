@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.anuragkurumaddali.shutterkit.CameraError
 import io.github.anuragkurumaddali.shutterkit.CameraState
 import io.github.anuragkurumaddali.shutterkit.FlashMode
 import io.github.anuragkurumaddali.shutterkit.Lens
@@ -44,6 +45,7 @@ fun App() {
     val session = rememberCameraSession()
     val state by session.state.collectAsState()
     val ready = state as? CameraState.Ready
+    val mode by session.mode.collectAsState()
     var flash by remember { mutableStateOf(FlashMode.OFF) }
     var zoom by remember { mutableStateOf(1f) }
     var message by remember { mutableStateOf("") }
@@ -54,7 +56,7 @@ fun App() {
 
         BasicText(
             text = when (val s = state) {
-                is CameraState.Failed -> "Camera failed: ${s.error}"
+                is CameraState.Failed -> describe(s.error)
                 CameraState.Opening -> "Opening camera..."
                 CameraState.Closed -> "Camera closed"
                 is CameraState.Ready -> message
@@ -70,6 +72,11 @@ fun App() {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    caps.captureModes.forEach { option ->
+                        Chip(option.name.lowercase(), selected = mode == option) { session.setMode(option) }
+                    }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(0.5f, 1f, 2f, 5f).filter { it in caps.zoomRange }.forEach { ratio ->
                         Chip("${ratio}x", selected = zoom == ratio) {
@@ -123,6 +130,13 @@ private fun Chip(text: String, selected: Boolean = false, enabled: Boolean = tru
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
     )
+}
+
+private fun describe(error: CameraError) = when (error) {
+    CameraError.NoCamera -> "This device has no camera the sample can use."
+    CameraError.PermissionDenied -> "Camera access is off. Turn it on in Settings."
+    CameraError.CameraInUse -> "Another app is using the camera."
+    else -> "Camera failed: $error"
 }
 
 private fun lensName(lens: Lens) = "${lens.facing.name.lowercase()} ${lens.type.name.lowercase().replace('_', '-')}"
