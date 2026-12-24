@@ -39,6 +39,7 @@ kotlin {
 android {
     namespace = "io.github.anuragkurumaddali.shutterkit.testing"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.android.compileSdkMinor.get().toInt()
     defaultConfig {
         minSdk = libs.versions.android.minSdk.get().toInt()
     }
