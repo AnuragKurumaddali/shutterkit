@@ -15,4 +15,6 @@ Tick each line, or say why it doesn't apply. Rules are in `docs/architecture.md`
 - [ ] No allocation or main-thread work per frame (§11)
 - [ ] Nothing from images is logged, no network access (§12)
 - [ ] Tests added at the right layer (§13), including the required names when they apply
+- [ ] Does this change what an existing caller sees without opting in? If so, make it opt-in, or treat it as breaking with an ADR (§14)
+- [ ] PRs against `release/*`: a cherry-picked fix that is already on `main`, nothing new (§14)
 - [ ] `CHANGELOG.md` updated for user-visible changes, with breaking changes listed under **Breaking** (§14)
