@@ -80,6 +80,7 @@ public interface CameraSession {
      * Frames arrive upright and unmirrored, scaled so their long side is [longSide] pixels, on one analysis thread.
      * If [analyzer] is still busy when a frame is ready, that frame is dropped.
      * Changing [longSide] restarts the camera streams, so the state passes through [CameraState.Opening] again.
+     * On Android no frames arrive while a recording runs; see [startRecording].
      *
      * @param maxFps Most frames per second to deliver. A ceiling, not a promise.
      * @param longSide Length of the frame's long side in pixels.
@@ -101,12 +102,28 @@ public interface CameraSession {
      */
     public suspend fun takeBurst(count: Int, options: PhotoOptions = PhotoOptions()): List<PhotoResult>
 
-    /** Starts recording a video. Stop it with [Recording.stop] to get the result. */
+    /**
+     * Starts recording a video and returns straight away. Stop it with [Recording.stop] to get the result.
+     *
+     * One recording runs at a time: another one started meanwhile stops with [CameraError.Unsupported].
+     * Before the session is ready the result is [CameraError.NotReady], and [CameraError.PermissionDenied] when
+     * [VideoOptions.withAudio] is set without the microphone permission. Anything that restarts the camera
+     * (a lens or mode change, a new frame size, the app going to the background) stops and saves the recording
+     * first, so [Recording.stop] then returns what was recorded up to that point.
+     *
+     * On Android the video is 4:3 like the preview, and recorded with the plain camera even in a capture mode
+     * that uses a camera extension, since extensions don't support video. The frame analyzer gets no frames while
+     * a recording runs, because many cameras can't stream frames and video together. Starting and stopping a
+     * recording restarts the camera streams, so the state passes through [CameraState.Opening].
+     *
+     * @throws IllegalArgumentException if [VideoOptions.maxDurationMs] is 0 or less.
+     */
     public fun startRecording(options: VideoOptions = VideoOptions()): Recording
 
     /**
      * Releases the camera and moves to [CameraState.Closed]. A photo still being taken returns
-     * [PhotoResult.Failed] with [CameraError.SessionClosed]. Safe to call more than once.
+     * [PhotoResult.Failed] with [CameraError.SessionClosed]; a recording is stopped and saved first.
+     * Safe to call more than once.
      */
     public fun close()
 }

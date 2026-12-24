@@ -33,8 +33,12 @@ import io.github.anuragkurumaddali.shutterkit.CameraState
 import io.github.anuragkurumaddali.shutterkit.FlashMode
 import io.github.anuragkurumaddali.shutterkit.Lens
 import io.github.anuragkurumaddali.shutterkit.PhotoResult
+import io.github.anuragkurumaddali.shutterkit.Recording
+import io.github.anuragkurumaddali.shutterkit.VideoOptions
+import io.github.anuragkurumaddali.shutterkit.VideoResult
 import io.github.anuragkurumaddali.shutterkit.compose.CameraPreview
 import io.github.anuragkurumaddali.shutterkit.compose.rememberCameraSession
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 private val label = TextStyle(color = Color.White, fontSize = 14.sp)
@@ -48,6 +52,10 @@ fun App() {
     var flash by remember { mutableStateOf(FlashMode.OFF) }
     var zoom by remember { mutableStateOf(1f) }
     var message by remember { mutableStateOf("") }
+    var recording by remember { mutableStateOf<Recording?>(null) }
+    var sound by remember { mutableStateOf(false) }
+    val notRecording = remember { MutableStateFlow(0L) }
+    val recordedMs by (recording?.elapsedMs ?: notRecording).collectAsState()
     val scope = rememberCoroutineScope()
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
@@ -81,6 +89,23 @@ fun App() {
                         Chip("${ratio}x", selected = zoom == ratio) {
                             zoom = ratio
                             session.setZoom(ratio)
+                        }
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Chip("Sound ${if (sound) "on" else "off"}", selected = sound, enabled = recording == null) { sound = !sound }
+                    Chip(if (recording == null) "Record" else "Stop ${recordedMs / 1000}s", selected = recording != null) {
+                        val active = recording
+                        if (active == null) {
+                            recording = session.startRecording(VideoOptions(withAudio = sound))
+                        } else {
+                            recording = null
+                            scope.launch {
+                                message = when (val result = active.stop()) {
+                                    is VideoResult.Saved -> "Saved a ${result.durationMs / 1000} s video"
+                                    is VideoResult.Failed -> "Video failed: ${result.error}"
+                                }
+                            }
                         }
                     }
                 }

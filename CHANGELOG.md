@@ -12,9 +12,10 @@ All notable changes to ShutterKit are listed here. The format follows [Keep a Ch
 - `CameraPreview` and `rememberCameraSession` in `shutterkit-compose`, with taps converted to image coordinates. Android only for now.
 - `shutterkit-testing` with `FakeCameraSession` and `testFrame`.
 - The sample app shows the preview with lens, flash, zoom and capture mode controls and a capture button.
+- Video recording on Android with pause, resume, optional sound and a maximum length, saved to the gallery or a directory. Closing the session, switching lens or mode, or the app going to the background stops and saves the recording.
 - Capture modes on Android: `HDR`, `NIGHT` and `PORTRAIT` through CameraX Extensions on lenses whose phone supports them alongside frame analysis, `NATURAL` with no extra processing and quality-first capture, and `AUTO` using the phone's automatic extension where there is one. `CameraCapabilities.captureModes` lists only what the current lens supports, and a session opens straight into the requested mode.
 
 ### Not yet
 
 - iOS sessions fail with `CameraError.Unsupported` until the AVFoundation backend lands.
-- `startRecording` returns `VideoResult.Failed(Unsupported)`.
+- On iOS `startRecording` returns `VideoResult.Failed(Unsupported)` until the AVFoundation backend records video.

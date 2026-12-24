@@ -236,7 +236,7 @@ Closed ──open──▶ Opening ──ready──▶ Ready ──(setLens)─
 ## 7. Errors
 
 - **Runtime failures never throw across the API.** They come back as `CameraState.Failed`, `PhotoResult.Failed` or `VideoResult.Failed`, and are logged through `ShutterKitLogger`.
-- **Programmer errors throw `IllegalArgumentException`** immediately, at the call: `takeBurst` count outside 1..10, `maxFps` outside 1..60, `longSide` outside 64..4096, a `NormalizedPoint` outside 0..1.
+- **Programmer errors throw `IllegalArgumentException`** immediately, at the call: `takeBurst` count outside 1..10, `maxFps` outside 1..60, `longSide` outside 64..4096, a `NormalizedPoint` outside 0..1, a `maxDurationMs` of 0 or less.
 - **Out-of-range settings are clamped, not rejected:** zoom to `zoomRange`, exposure to `exposureRangeEv` and rounded to the nearest `exposureStepEv`.
 - Every platform exception is mapped to a `CameraError` in the backend. Unmapped ones become `CameraError.Platform(message)`.
 
