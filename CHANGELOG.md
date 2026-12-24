@@ -4,6 +4,10 @@ All notable changes to ShutterKit are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Breaking
+
+- `shutterkit-compose` now needs Android API 24, because Compose Multiplatform 1.13 does (ADR 0013). `shutterkit-core` and `shutterkit-testing` still run on API 23.
+
 ## [0.1.0] - 2026-12-24
 
 ### Added
