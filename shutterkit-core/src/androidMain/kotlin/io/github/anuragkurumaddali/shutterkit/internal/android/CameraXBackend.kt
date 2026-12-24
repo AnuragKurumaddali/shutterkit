@@ -296,15 +296,16 @@ internal class CameraXBackend(
         val recorder = Recorder.Builder().setAspectRatio(AspectRatio.RATIO_4_3).build()
         val capture = VideoCapture.Builder(recorder).setTargetRotation(surfaceRotation(deviceRotationDegrees)).build()
         val pending = pendingVideo(context, recorder, request.saveTo)
-        try {
+        val finished = CompletableDeferred<Unit>()
+        val recording = try {
             bind(info, capture)
-        } catch (e: BackendException) {
+            (if (request.withAudio) pending.withAudioEnabled() else pending)
+                .start(videoEvents) { event -> onVideoEvent(event, capture, finished, recordingEvents = events) }
+        } catch (e: Exception) {
+            // Without a recording nothing would ever put the photo and frame streams back.
             bind(info)
             throw e
         }
-        val finished = CompletableDeferred<Unit>()
-        val recording = (if (request.withAudio) pending.withAudioEnabled() else pending)
-            .start(videoEvents) { event -> onVideoEvent(event, capture, finished, recordingEvents = events) }
         video = ActiveVideo(recording, finished)
     }
 
