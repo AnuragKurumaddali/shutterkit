@@ -16,6 +16,16 @@ Unit tests and the emulator cover the engine. They can't show how a lens switch 
 
 You don't need a test session to report a bug. If something goes wrong in your own app, the bug form works the same way; the smallest code that shows the problem helps most.
 
+## How to test
+
+Every issue says how to check it on a phone: the bug form's steps to reproduce and expected result, and the [feature request](https://github.com/AnuragKurumaddali/shutterkit/issues/new?template=feature-request.yml) form's How to test section. That section has three parts:
+
+- **Setup:** the phone or emulator, the sample app or your own app, and anything else the steps assume.
+- **Steps:** numbered, each with the result you expect to see.
+- **Related re-checks:** nearby behaviour the change could break, such as a lens switch or the app going to the background.
+
+The pull request that closes the issue uses the same steps, and they become the script for the next test session.
+
 ## Triage
 
 A maintainer goes through new bugs and test reports:
