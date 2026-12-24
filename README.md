@@ -14,7 +14,7 @@
 - Zoom, flash and torch
 - Tap to focus, metering point and exposure compensation
 - Exposure and white balance lock, for consistent shots in a series
-- Capture modes: Auto, Natural, HDR, Night and Portrait, where the phone supports them
+- Capture modes: Auto, Natural, HDR, Night and Portrait, where the phone supports them (see [Capture modes on iOS](#capture-modes-on-ios))
 - A frame analyzer that hands you upright RGBA frames at the rate and size you choose, ready for ML Kit, MediaPipe or your own code
 - Portrait and landscape capture that follows how the phone is held
 
@@ -24,6 +24,10 @@
 |---|---|---|
 | Android | API 23 | CameraX |
 | iOS | 16.0 | AVFoundation |
+
+### Capture modes on iOS
+
+iOS has no public API for the night mode the Camera app uses. `NIGHT` on iOS is low-light boost with quality-first capture, so it is only listed on cameras that support low-light boost, which many iPhones don't. `PORTRAIT` embeds the depth data in the photo; ShutterKit doesn't blur the background itself, but apps that read depth can, and it is only listed on cameras that can deliver depth. `HDR` uses the camera's automatic HDR with quality-first capture, and `NATURAL` turns HDR off and captures speed-first.
 
 ## Contributing
 
