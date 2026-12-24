@@ -338,10 +338,10 @@ sealed interface io.github.anuragkurumaddali.shutterkit/VideoResult { // io.gith
 }
 
 final class io.github.anuragkurumaddali.shutterkit.internal.backend/PreviewSurface { // io.github.anuragkurumaddali.shutterkit.internal.backend/PreviewSurface|null[0]
-    constructor <init>(platform.UIKit/UIView) // io.github.anuragkurumaddali.shutterkit.internal.backend/PreviewSurface.<init>|<init>(platform.UIKit.UIView){}[0]
+    constructor <init>(platform.AVFoundation/AVCaptureVideoPreviewLayer) // io.github.anuragkurumaddali.shutterkit.internal.backend/PreviewSurface.<init>|<init>(platform.AVFoundation.AVCaptureVideoPreviewLayer){}[0]
 
-    final val view // io.github.anuragkurumaddali.shutterkit.internal.backend/PreviewSurface.view|{}view[0]
-        final fun <get-view>(): platform.UIKit/UIView // io.github.anuragkurumaddali.shutterkit.internal.backend/PreviewSurface.view.<get-view>|<get-view>(){}[0]
+    final val layer // io.github.anuragkurumaddali.shutterkit.internal.backend/PreviewSurface.layer|{}layer[0]
+        final fun <get-layer>(): platform.AVFoundation/AVCaptureVideoPreviewLayer // io.github.anuragkurumaddali.shutterkit.internal.backend/PreviewSurface.layer.<get-layer>|<get-layer>(){}[0]
 }
 
 final class io.github.anuragkurumaddali.shutterkit/CameraCapabilities { // io.github.anuragkurumaddali.shutterkit/CameraCapabilities|null[0]

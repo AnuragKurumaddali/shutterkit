@@ -1,0 +1,536 @@
+// Copyright 2026 Anurag Kurumaddali
+// SPDX-License-Identifier: Apache-2.0
+
+@file:OptIn(ExperimentalForeignApi::class, ExperimentalAtomicApi::class, BetaInteropApi::class)
+
+package io.github.anuragkurumaddali.shutterkit.internal.ios
+
+import io.github.anuragkurumaddali.shutterkit.CameraCapabilities
+import io.github.anuragkurumaddali.shutterkit.CaptureMode
+import io.github.anuragkurumaddali.shutterkit.Facing
+import io.github.anuragkurumaddali.shutterkit.FlashMode
+import io.github.anuragkurumaddali.shutterkit.Lens
+import io.github.anuragkurumaddali.shutterkit.LogLevel
+import io.github.anuragkurumaddali.shutterkit.NormalizedPoint
+import io.github.anuragkurumaddali.shutterkit.PhotoResult
+import io.github.anuragkurumaddali.shutterkit.ShutterKitLogger
+import io.github.anuragkurumaddali.shutterkit.internal.backend.BackendEvent
+import io.github.anuragkurumaddali.shutterkit.internal.backend.BackendException
+import io.github.anuragkurumaddali.shutterkit.internal.backend.CameraBackend
+import io.github.anuragkurumaddali.shutterkit.internal.backend.CameraDescriptor
+import io.github.anuragkurumaddali.shutterkit.internal.backend.FailureReason
+import io.github.anuragkurumaddali.shutterkit.internal.backend.FrameRequest
+import io.github.anuragkurumaddali.shutterkit.internal.backend.PhotoRequest
+import io.github.anuragkurumaddali.shutterkit.internal.backend.PreviewSurface
+import io.github.anuragkurumaddali.shutterkit.internal.policy.uprightToSource
+import kotlinx.cinterop.BetaInteropApi
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.ObjCObjectVar
+import kotlinx.cinterop.alloc
+import kotlinx.cinterop.memScoped
+import kotlinx.cinterop.ptr
+import kotlinx.cinterop.useContents
+import kotlinx.cinterop.value
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import platform.AVFoundation.AVAuthorizationStatusAuthorized
+import platform.AVFoundation.AVCaptureConnection
+import platform.AVFoundation.AVCaptureDevice
+import platform.AVFoundation.AVCaptureDeviceDiscoverySession
+import platform.AVFoundation.AVCaptureDeviceInput
+import platform.AVFoundation.AVCaptureDevicePositionBack
+import platform.AVFoundation.AVCaptureDevicePositionFront
+import platform.AVFoundation.AVCaptureDevicePositionUnspecified
+import platform.AVFoundation.AVCaptureDeviceTypeBuiltInDualCamera
+import platform.AVFoundation.AVCaptureDeviceTypeBuiltInDualWideCamera
+import platform.AVFoundation.AVCaptureDeviceTypeBuiltInTelephotoCamera
+import platform.AVFoundation.AVCaptureDeviceTypeBuiltInTripleCamera
+import platform.AVFoundation.AVCaptureDeviceTypeBuiltInUltraWideCamera
+import platform.AVFoundation.AVCaptureDeviceTypeBuiltInWideAngleCamera
+import platform.AVFoundation.AVCaptureExposureModeContinuousAutoExposure
+import platform.AVFoundation.AVCaptureExposureModeLocked
+import platform.AVFoundation.AVCaptureFlashModeAuto
+import platform.AVFoundation.AVCaptureFlashModeOff
+import platform.AVFoundation.AVCaptureFlashModeOn
+import platform.AVFoundation.AVCaptureFocusModeContinuousAutoFocus
+import platform.AVFoundation.AVCaptureOutput
+import platform.AVFoundation.AVCapturePhoto
+import platform.AVFoundation.AVCapturePhotoCaptureDelegateProtocol
+import platform.AVFoundation.AVCapturePhotoFileDataRepresentationCustomizerProtocol
+import platform.AVFoundation.AVCapturePhotoOutput
+import platform.AVFoundation.AVCapturePhotoSettings
+import platform.AVFoundation.AVCaptureSession
+import platform.AVFoundation.AVCaptureSessionErrorKey
+import platform.AVFoundation.AVCaptureSessionInterruptionReasonKey
+import platform.AVFoundation.AVCaptureSessionInterruptionReasonVideoDeviceInUseByAnotherClient
+import platform.AVFoundation.AVCaptureSessionPresetPhoto
+import platform.AVFoundation.AVCaptureSessionRuntimeErrorNotification
+import platform.AVFoundation.AVCaptureSessionWasInterruptedNotification
+import platform.AVFoundation.AVCaptureTorchModeOff
+import platform.AVFoundation.AVCaptureTorchModeOn
+import platform.AVFoundation.AVCaptureVideoDataOutput
+import platform.AVFoundation.AVCaptureVideoDataOutputSampleBufferDelegateProtocol
+import platform.AVFoundation.AVCaptureVideoOrientationLandscapeRight
+import platform.AVFoundation.AVCaptureWhiteBalanceModeContinuousAutoWhiteBalance
+import platform.AVFoundation.AVCaptureWhiteBalanceModeLocked
+import platform.AVFoundation.AVErrorApplicationIsNotAuthorizedToUseDevice
+import platform.AVFoundation.AVErrorDeviceNotConnected
+import platform.AVFoundation.AVErrorDeviceWasDisconnected
+import platform.AVFoundation.AVErrorUnknown
+import platform.AVFoundation.AVMediaTypeVideo
+import platform.AVFoundation.AVVideoCodecKey
+import platform.AVFoundation.AVVideoCodecTypeJPEG
+import platform.AVFoundation.authorizationStatusForMediaType
+import platform.AVFoundation.constituentDevices
+import platform.AVFoundation.deviceType
+import platform.AVFoundation.exposureMode
+import platform.AVFoundation.exposurePointOfInterest
+import platform.AVFoundation.exposurePointOfInterestSupported
+import platform.AVFoundation.fileDataRepresentation
+import platform.AVFoundation.fileDataRepresentationWithCustomizer
+import platform.AVFoundation.focusMode
+import platform.AVFoundation.focusPointOfInterest
+import platform.AVFoundation.focusPointOfInterestSupported
+import platform.AVFoundation.hasFlash
+import platform.AVFoundation.hasTorch
+import platform.AVFoundation.isExposureModeSupported
+import platform.AVFoundation.isFocusModeSupported
+import platform.AVFoundation.isTorchModeSupported
+import platform.AVFoundation.isWhiteBalanceModeSupported
+import platform.AVFoundation.maxAvailableVideoZoomFactor
+import platform.AVFoundation.maxExposureTargetBias
+import platform.AVFoundation.minAvailableVideoZoomFactor
+import platform.AVFoundation.minExposureTargetBias
+import platform.AVFoundation.position
+import platform.AVFoundation.setExposureTargetBias
+import platform.AVFoundation.torchMode
+import platform.AVFoundation.videoZoomFactor
+import platform.AVFoundation.virtualDevice
+import platform.AVFoundation.virtualDeviceSwitchOverVideoZoomFactors
+import platform.AVFoundation.whiteBalanceMode
+import platform.CoreFoundation.CFRetain
+import platform.CoreGraphics.CGPointMake
+import platform.CoreMedia.CMSampleBufferGetImageBuffer
+import platform.CoreMedia.CMSampleBufferGetPresentationTimeStamp
+import platform.CoreMedia.CMSampleBufferRef
+import platform.CoreMedia.CMTimeConvertScale
+import platform.CoreMedia.kCMTimeRoundingMethod_Default
+import platform.CoreVideo.kCVPixelBufferPixelFormatTypeKey
+import platform.CoreVideo.kCVPixelFormatType_32BGRA
+import platform.Foundation.CFBridgingRelease
+import platform.Foundation.NSError
+import platform.Foundation.NSNotificationCenter
+import platform.Foundation.NSNumber
+import platform.Foundation.NSOperationQueue
+import platform.ImageIO.kCGImagePropertyOrientation
+import platform.UIKit.UIApplicationWillEnterForegroundNotification
+import platform.UIKit.UIDevice
+import platform.UIKit.UIDeviceOrientationDidChangeNotification
+import platform.darwin.NSObject
+import platform.darwin.NSObjectProtocol
+import platform.darwin.dispatch_queue_create
+import kotlin.concurrent.Volatile
+import kotlin.concurrent.atomics.AtomicBoolean
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+import kotlin.math.PI
+import kotlin.math.tan
+
+/**
+ * AVFoundation translation of [CameraBackend]. One capture session lives as long as the backend; opening a lens
+ * swaps its input. Starting and stopping the session block, so they run off the caller's thread. Frames arrive on
+ * their own serial queue and are converted there.
+ */
+internal class AvFoundationBackend(private val logger: ShutterKitLogger) : CameraBackend {
+    private val session = AVCaptureSession()
+    private val photoOutput = AVCapturePhotoOutput()
+    private val videoOutput = AVCaptureVideoDataOutput()
+    private val converter = FrameConverter()
+    private val photos = PhotoWriter(logger)
+
+    // AVFoundation holds its delegates weakly; these references keep them alive.
+    private val frameDelegate = FrameDelegate(::onFrame)
+    private var photoDelegate: PhotoDelegate? = null
+
+    private var events: (BackendEvent) -> Unit = {}
+    private var observers: List<NSObjectProtocol> = emptyList()
+    private var input: AVCaptureDeviceInput? = null
+    private var device: AVCaptureDevice? = null
+    private var surface: PreviewSurface? = null
+    private var flash = FlashMode.OFF
+    private var exposureLocked = false
+
+    /** Device zoom factor at which a virtual device is using its wide lens; the API's 1x. */
+    private var wideFactor = 1.0
+
+    /** Whether Open has been reported since the camera last (re)started. See [onFrame]. */
+    private val streaming = AtomicBoolean(false)
+
+    /** Whether the open camera has delivered any frame at all. See [runtimeFailure]. */
+    private val delivered = AtomicBoolean(false)
+
+    @Volatile private var lens = Lens(Facing.BACK)
+
+    @Volatile private var frameRequest: FrameRequest? = null
+
+    @Volatile override var deviceRotationDegrees: Int = 0
+        private set
+
+    init {
+        videoOutput.videoSettings = mapOf(cfKey(kCVPixelBufferPixelFormatTypeKey) to NSNumber(unsignedInt = kCVPixelFormatType_32BGRA))
+        videoOutput.alwaysDiscardsLateVideoFrames = true
+        videoOutput.setSampleBufferDelegate(frameDelegate, dispatch_queue_create("ShutterKit analysis", null))
+    }
+
+    override fun attach(events: (BackendEvent) -> Unit) {
+        this.events = events
+        val center = NSNotificationCenter.defaultCenter
+        val main = NSOperationQueue.mainQueue
+        observers = listOf(
+            center.addObserverForName(UIDeviceOrientationDidChangeNotification, null, main) { _ -> updateRotation() },
+            center.addObserverForName(UIApplicationWillEnterForegroundNotification, null, main) { _ ->
+                events(BackendEvent.Restarted)
+            },
+            center.addObserverForName(AVCaptureSessionWasInterruptedNotification, session, null) { note ->
+                streaming.store(false)
+                val reason = (note?.userInfo?.get(AVCaptureSessionInterruptionReasonKey) as? NSNumber)?.longValue
+                // Interruptions end on their own and frames resume, which reports Open again.
+                events(
+                    if (reason == AVCaptureSessionInterruptionReasonVideoDeviceInUseByAnotherClient) {
+                        BackendEvent.Failed(BackendException(FailureReason.CAMERA_IN_USE, "Another app is using the camera"))
+                    } else {
+                        BackendEvent.Opening
+                    },
+                )
+            },
+            center.addObserverForName(AVCaptureSessionRuntimeErrorNotification, session, null) { note ->
+                streaming.store(false)
+                val error = note?.userInfo?.get(AVCaptureSessionErrorKey) as? NSError
+                events(BackendEvent.Failed(runtimeFailure(error?.code, error?.localizedDescription, delivered.load())))
+            },
+        )
+        main.addOperationWithBlock {
+            UIDevice.currentDevice.beginGeneratingDeviceOrientationNotifications()
+            updateRotation()
+        }
+    }
+
+    override suspend fun cameras(): List<CameraDescriptor> {
+        val found = AVCaptureDeviceDiscoverySession.discoverySessionWithDeviceTypes(
+            DEVICE_TYPES,
+            AVMediaTypeVideo,
+            AVCaptureDevicePositionUnspecified,
+        ).devices.filterIsInstance<AVCaptureDevice>()
+        return found.mapNotNull { device -> facing(device)?.let { device to it } }
+            .groupBy({ it.second }, { it.first })
+            .flatMap { (facing, devices) ->
+                val wide = devices.firstOrNull { it.deviceType == AVCaptureDeviceTypeBuiltInWideAngleCamera }
+                // Virtual devices first: they win the wide lens and switch to the other lenses by zoom on their own.
+                devices.sortedBy { DEVICE_TYPES.indexOf(it.deviceType) }
+                    .map { CameraDescriptor(it.uniqueID, facing, intrinsicZoom(it, wide)) }
+            }
+    }
+
+    override suspend fun open(id: String, lens: Lens, mode: CaptureMode?): CameraCapabilities = withContext(Dispatchers.IO) {
+        if (AVCaptureDevice.authorizationStatusForMediaType(AVMediaTypeVideo) != AVAuthorizationStatusAuthorized) {
+            throw BackendException(FailureReason.PERMISSION_DENIED, "Camera access isn't granted")
+        }
+        val device = AVCaptureDevice.deviceWithUniqueID(id) ?: throw BackendException(FailureReason.NO_CAMERA, "Camera $id is gone")
+        val newInput = memScoped {
+            val error = alloc<ObjCObjectVar<NSError?>>()
+            AVCaptureDeviceInput.deviceInputWithDevice(device, error.ptr) ?: throw inputFailure(error.value?.code, error.value?.localizedDescription)
+        }
+        this@AvFoundationBackend.lens = lens
+        streaming.store(false)
+        delivered.store(false)
+        session.beginConfiguration()
+        try {
+            input?.let(session::removeInput)
+            input = null
+            if (session.canSetSessionPreset(AVCaptureSessionPresetPhoto)) session.sessionPreset = AVCaptureSessionPresetPhoto
+            if (!session.canAddInput(newInput)) throw BackendException(FailureReason.UNSUPPORTED, "Camera $id can't be used here")
+            session.addInput(newInput)
+            input = newInput
+            for (output in listOf(photoOutput, videoOutput)) {
+                if (output !in session.outputs && session.canAddOutput(output)) session.addOutput(output)
+            }
+            // A fixed, unmirrored orientation for frames; the converter turns them upright for both lenses.
+            videoOutput.connectionWithMediaType(AVMediaTypeVideo)?.let { connection ->
+                unmirror(connection, mirror = false)
+                if (connection.supportsVideoOrientation) connection.videoOrientation = AVCaptureVideoOrientationLandscapeRight
+            }
+        } finally {
+            session.commitConfiguration()
+        }
+        this@AvFoundationBackend.device = device
+        wideFactor = wideFactor(device)
+        // A virtual device starts on its widest lens; start it on the wide one, where 1x is.
+        configure { it.videoZoomFactor = wideFactor.coerceIn(it.minAvailableVideoZoomFactor, it.maxAvailableVideoZoomFactor) }
+        if (!session.running) session.startRunning()
+        capabilities(device)
+    }
+
+    override suspend fun close() {
+        withContext(Dispatchers.IO) {
+            session.stopRunning()
+            input?.let(session::removeInput)
+            input = null
+            device = null
+        }
+        videoOutput.setSampleBufferDelegate(null, null)
+        val observers = observers
+        withContext(Dispatchers.Main) {
+            observers.forEach(NSNotificationCenter.defaultCenter::removeObserver)
+            UIDevice.currentDevice.endGeneratingDeviceOrientationNotifications()
+            surface?.layer?.session = null
+        }
+    }
+
+    // No iOS camera offers its own processing yet, so the engine only asks for the plain camera or NATURAL, and
+    // both are the session as configured.
+    override suspend fun setMode(mode: CaptureMode?) = Unit
+
+    override suspend fun setZoom(ratio: Float) = configure {
+        it.videoZoomFactor = (ratio * wideFactor).coerceIn(it.minAvailableVideoZoomFactor, it.maxAvailableVideoZoomFactor)
+    }
+
+    override suspend fun setFlash(mode: FlashMode) {
+        flash = mode
+    }
+
+    override suspend fun setTorch(on: Boolean) = configure {
+        val mode = if (on) AVCaptureTorchModeOn else AVCaptureTorchModeOff
+        if (it.hasTorch && it.isTorchModeSupported(mode)) it.torchMode = mode
+    }
+
+    override suspend fun setExposureCompensation(ev: Float) = configure {
+        it.setExposureTargetBias(ev.coerceIn(it.minExposureTargetBias, it.maxExposureTargetBias), null)
+    }
+
+    override suspend fun setFocusPoint(point: NormalizedPoint?) {
+        // Points of interest are in the sensor's own orientation; null goes back to the centre, AVFoundation's default.
+        val sensor = point?.let { uprightToSource(it, sensorRotation(deviceRotationDegrees)) } ?: NormalizedPoint(0.5f, 0.5f)
+        val at = CGPointMake(sensor.x.toDouble(), sensor.y.toDouble())
+        configure {
+            // A point only takes effect once the mode is set again after it.
+            if (it.focusPointOfInterestSupported && it.isFocusModeSupported(AVCaptureFocusModeContinuousAutoFocus)) {
+                it.focusPointOfInterest = at
+                it.focusMode = AVCaptureFocusModeContinuousAutoFocus
+            }
+            if (it.exposurePointOfInterestSupported) {
+                it.exposurePointOfInterest = at
+                // Setting the mode would release a lock; the point is used once the lock is released instead.
+                if (!exposureLocked && it.isExposureModeSupported(AVCaptureExposureModeContinuousAutoExposure)) {
+                    it.exposureMode = AVCaptureExposureModeContinuousAutoExposure
+                }
+            }
+        }
+    }
+
+    override suspend fun setLocks(exposure: Boolean, whiteBalance: Boolean) {
+        exposureLocked = exposure
+        configure {
+            val exposureMode = if (exposure) AVCaptureExposureModeLocked else AVCaptureExposureModeContinuousAutoExposure
+            if (it.isExposureModeSupported(exposureMode)) it.exposureMode = exposureMode
+            val balance = if (whiteBalance) AVCaptureWhiteBalanceModeLocked else AVCaptureWhiteBalanceModeContinuousAutoWhiteBalance
+            if (it.isWhiteBalanceModeSupported(balance)) it.whiteBalanceMode = balance
+        }
+    }
+
+    override suspend fun setFrameAnalysis(request: FrameRequest?) {
+        frameRequest = request
+    }
+
+    override suspend fun setPreview(surface: PreviewSurface?) = withContext(Dispatchers.Main) {
+        this@AvFoundationBackend.surface?.layer?.session = null
+        surface?.layer?.session = session
+        this@AvFoundationBackend.surface = surface
+    }
+
+    override suspend fun takePhoto(request: PhotoRequest): PhotoResult.Saved {
+        if (device == null) throw BackendException(FailureReason.PLATFORM, "No camera open")
+        val connection = photoOutput.connectionWithMediaType(AVMediaTypeVideo)
+            ?: throw BackendException(FailureReason.PLATFORM, "The photo output isn't connected")
+        val rotation = deviceRotationDegrees
+        if (connection.supportsVideoOrientation) connection.videoOrientation = videoOrientationFor(rotation)
+        unmirror(connection, mirror = request.mirror)
+        val settings = if (AVVideoCodecTypeJPEG in photoOutput.availablePhotoCodecTypes) {
+            AVCapturePhotoSettings.photoSettingsWithFormat(mapOf(AVVideoCodecKey to AVVideoCodecTypeJPEG))
+        } else {
+            AVCapturePhotoSettings.photoSettings()
+        }
+        val flashMode = when (flash) {
+            FlashMode.OFF -> AVCaptureFlashModeOff
+            FlashMode.AUTO -> AVCaptureFlashModeAuto
+            FlashMode.ON -> AVCaptureFlashModeOn
+        }
+        if (photoOutput.supportedFlashModes.any { (it as? NSNumber)?.longValue == flashMode }) settings.flashMode = flashMode
+
+        val photo = suspendCancellableCoroutine { continuation ->
+            val delegate = PhotoDelegate { photo, error ->
+                photoDelegate = null
+                if (photo != null) {
+                    continuation.resume(photo)
+                } else {
+                    val message = error?.localizedDescription ?: "The photo couldn't be taken"
+                    continuation.resumeWithException(BackendException(FailureReason.PLATFORM, message))
+                }
+            }
+            photoDelegate = delegate
+            photoOutput.capturePhotoWithSettings(settings, delegate)
+        }
+        // Cancelled while the photo was being taken: nothing may be saved.
+        currentCoroutineContext().ensureActive()
+        val data = if (request.keepMetadata) photo.fileDataRepresentation() else photo.fileDataRepresentationWithCustomizer(OrientationOnly())
+        data ?: throw BackendException(FailureReason.PLATFORM, "The photo has no image data")
+        val uri = photos.save(data, request.saveTo)
+        // Photo dimensions are the sensor's; the capture orientation only turns how the photo is shown.
+        return photo.resolvedSettings.photoDimensions.useContents {
+            if (sensorRotation(rotation) % 180 == 90) PhotoResult.Saved(uri, height, width) else PhotoResult.Saved(uri, width, height)
+        }
+    }
+
+    private fun onFrame(sample: CMSampleBufferRef) {
+        // A frame from the running session is the reliable sign that the camera works and photos can be taken.
+        if (streaming.compareAndSet(expectedValue = false, newValue = true)) events(BackendEvent.Open)
+        delivered.store(true)
+        val request = frameRequest ?: return
+        val buffer = CMSampleBufferGetImageBuffer(sample) ?: return
+        val timestamp = CMTimeConvertScale(CMSampleBufferGetPresentationTimeStamp(sample), NANOS_PER_SECOND, kCMTimeRoundingMethod_Default)
+            .useContents { value }
+        if (!request.throttle.tryAcquire(timestamp)) return
+        val frame = converter.convert(buffer, sensorRotation(deviceRotationDegrees), timestamp, lens, request.longSide)
+        try {
+            request.analyzer.analyze(frame)
+        } catch (e: Exception) {
+            // A throwing logger mustn't escape into AVFoundation's delegate callback either.
+            try {
+                logger.log(LogLevel.ERROR, "Frame analyzer threw; the frame was skipped", e)
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    private fun updateRotation() {
+        deviceRotationFor(UIDevice.currentDevice.orientation)?.let { deviceRotationDegrees = it }
+    }
+
+    private fun capabilities(device: AVCaptureDevice) = CameraCapabilities(
+        lenses = emptyList(),
+        zoomRange = (device.minAvailableVideoZoomFactor / wideFactor).toFloat()..(device.maxAvailableVideoZoomFactor / wideFactor).toFloat(),
+        exposureRangeEv = device.minExposureTargetBias..device.maxExposureTargetBias,
+        exposureStepEv = EXPOSURE_STEP_EV,
+        flashModes = if (device.hasFlash) FlashMode.entries.toSet() else setOf(FlashMode.OFF),
+        hasTorch = device.hasTorch,
+        captureModes = emptySet(),
+        supportsExposureLock = device.isExposureModeSupported(AVCaptureExposureModeLocked),
+        supportsWhiteBalanceLock = device.isWhiteBalanceModeSupported(AVCaptureWhiteBalanceModeLocked),
+    )
+
+    private fun configure(block: (AVCaptureDevice) -> Unit) {
+        val device = device ?: return
+        memScoped {
+            val error = alloc<ObjCObjectVar<NSError?>>()
+            if (!device.lockForConfiguration(error.ptr)) {
+                throw BackendException(FailureReason.PLATFORM, error.value?.localizedDescription ?: "The camera can't be configured")
+            }
+        }
+        try {
+            block(device)
+        } finally {
+            device.unlockForConfiguration()
+        }
+    }
+}
+
+private val DEVICE_TYPES = listOfNotNull(
+    AVCaptureDeviceTypeBuiltInTripleCamera,
+    AVCaptureDeviceTypeBuiltInDualWideCamera,
+    AVCaptureDeviceTypeBuiltInDualCamera,
+    AVCaptureDeviceTypeBuiltInWideAngleCamera,
+    AVCaptureDeviceTypeBuiltInUltraWideCamera,
+    AVCaptureDeviceTypeBuiltInTelephotoCamera,
+)
+
+// iOS takes any bias; the engine rounds to a step, so offer the third of a stop cameras usually step by.
+private const val EXPOSURE_STEP_EV = 1f / 3f
+
+private const val NANOS_PER_SECOND = 1_000_000_000
+
+private fun facing(device: AVCaptureDevice): Facing? = when (device.position) {
+    AVCaptureDevicePositionBack -> Facing.BACK
+    AVCaptureDevicePositionFront -> Facing.FRONT
+    else -> null
+}
+
+/** Zoom relative to the wide lens, from the field of view, since iOS 16 has no direct way to ask. */
+private fun intrinsicZoom(device: AVCaptureDevice, wide: AVCaptureDevice?): Float {
+    if (device.virtualDevice || wide == null) return 1f
+    fun halfAngle(fov: Float) = tan(fov / 2.0 * PI / 180.0)
+    return (halfAngle(wide.activeFormat.videoFieldOfView) / halfAngle(device.activeFormat.videoFieldOfView)).toFloat()
+}
+
+private fun wideFactor(device: AVCaptureDevice): Double {
+    val hasUltraWide = device.constituentDevices.any { (it as? AVCaptureDevice)?.deviceType == AVCaptureDeviceTypeBuiltInUltraWideCamera }
+    if (!device.virtualDevice || !hasUltraWide) return 1.0
+    return (device.virtualDeviceSwitchOverVideoZoomFactors.firstOrNull() as? NSNumber)?.doubleValue ?: 1.0
+}
+
+private fun unmirror(connection: AVCaptureConnection, mirror: Boolean) {
+    // Left automatic, AVFoundation mirrors front-camera frames and photos.
+    connection.automaticallyAdjustsVideoMirroring = false
+    if (connection.supportsVideoMirroring) connection.videoMirrored = mirror
+}
+
+internal fun inputFailure(code: Long?, message: String?): BackendException {
+    val reason = when (code) {
+        AVErrorApplicationIsNotAuthorizedToUseDevice -> FailureReason.PERMISSION_DENIED
+        AVErrorDeviceNotConnected, AVErrorDeviceWasDisconnected -> FailureReason.NO_CAMERA
+        else -> FailureReason.PLATFORM
+    }
+    return BackendException(reason, message ?: "The camera couldn't be opened")
+}
+
+/**
+ * Maps a capture session runtime error with AVFoundation error [code]. An unknown error before the camera has
+ * delivered a single frame means there is no camera it can use: that is how the Simulator's stub camera, which is
+ * listed but can't run, fails. Every other error, including any after frames have flowed, is a platform error.
+ */
+internal fun runtimeFailure(code: Long?, message: String?, delivered: Boolean): BackendException =
+    if (!delivered && code == AVErrorUnknown) {
+        BackendException(FailureReason.NO_CAMERA, "No camera on this device can be started")
+    } else {
+        BackendException(FailureReason.PLATFORM, message ?: "The camera stopped")
+    }
+
+@Suppress("UNCHECKED_CAST")
+private fun cfKey(key: platform.CoreFoundation.CFStringRef?): String = CFBridgingRelease(CFRetain(key)) as String
+
+private class FrameDelegate(private val onFrame: (CMSampleBufferRef) -> Unit) :
+    NSObject(),
+    AVCaptureVideoDataOutputSampleBufferDelegateProtocol {
+    override fun captureOutput(output: AVCaptureOutput, didOutputSampleBuffer: CMSampleBufferRef?, fromConnection: AVCaptureConnection) {
+        didOutputSampleBuffer?.let(onFrame)
+    }
+}
+
+private class PhotoDelegate(private val done: (AVCapturePhoto?, NSError?) -> Unit) :
+    NSObject(),
+    AVCapturePhotoCaptureDelegateProtocol {
+    override fun captureOutput(output: AVCapturePhotoOutput, didFinishProcessingPhoto: AVCapturePhoto, error: NSError?) {
+        done(if (error == null) didFinishProcessingPhoto else null, error)
+    }
+}
+
+/** Replaces a photo's metadata with just its orientation, for `keepMetadata = false`. */
+private class OrientationOnly : NSObject(), AVCapturePhotoFileDataRepresentationCustomizerProtocol {
+    private val orientationKey = cfKey(kCGImagePropertyOrientation)
+
+    override fun replacementMetadataForPhoto(photo: AVCapturePhoto): Map<Any?, *>? =
+        photo.metadata[orientationKey]?.let { mapOf(orientationKey to it) } ?: emptyMap<Any?, Any?>()
+}
