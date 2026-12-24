@@ -301,6 +301,23 @@ Required engine tests (names are fixed so reviewers can find them): `exposure_ro
 - From 1.0: deprecate with `WARNING` in one minor release, `ERROR` in the next, remove in the one after. Never remove without a deprecation.
 - The public ABI is dumped to `shutterkit-*/api/` and checked in CI. A PR that changes it must update the dump, which makes the change visible in review.
 
+### Behaviour changes are opt-in
+
+An app that upgrades ShutterKit and changes nothing in its own code sees the same behaviour as before (ADR 0012).
+
+- A new feature that would change what an existing feature does (its defaults, its output, its timing, which mode or setting gets picked) ships off by default. Apps turn it on through the public API.
+- New things that sit beside what exists (a new API, mode or option) are fine, as long as nothing existing changes unless the app opts in.
+- Improving an existing feature is fine when its contract holds: same API, same defaults, same documented results. Bug fixes and better quality or speed go in `CHANGELOG.md` under **Changed** or **Fixed**.
+- A behaviour change that can't be made opt-in is a breaking change. It needs an ADR, a **Breaking** entry in `CHANGELOG.md`, and a minor version bump before 1.0 (a major one from 1.0).
+
+### Maintenance releases
+
+- Every fix lands on `main` first, through a normal PR.
+- When an app pinned to an older release needs a fix without everything merged since, cut `release/X.Y` from the `vX.Y.0` tag, cherry-pick the fix in a PR against that branch, tag `vX.Y.Z` from it and publish it like any other release. Release branches are cut only when needed, not for every release.
+- `release/*` branches have the same protection as `main`, so they take PRs only.
+- Only fixes go to release branches, never new features.
+- Maintained lines before 1.0: the latest minor release, plus any older one a known app is pinned to.
+
 ## 15. Code rules
 
 - Kotlin official style (`.editorconfig`).
@@ -325,4 +342,5 @@ Required engine tests (names are fixed so reviewers can find them): `exposure_ro
 | Threading, lifecycle, errors, coordinates (§5–§8) | Required engine tests (§13) and the PR checklist |
 | Platform layer only translates (§3) | PR checklist |
 | Performance budgets, privacy (§11, §12) | Release checklist and PR checklist |
+| Behaviour changes are opt-in, fixes only on release branches (§14) | PR checklist; the `release/*` ruleset makes those branches PR only |
 | Commit and PR text | `commit-hygiene` workflow |
