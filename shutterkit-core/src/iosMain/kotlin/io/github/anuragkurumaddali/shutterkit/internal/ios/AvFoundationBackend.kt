@@ -492,6 +492,7 @@ internal class AvFoundationBackend(private val logger: ShutterKitLogger) : Camer
         if (withTimeoutOrNull(START_TIMEOUT_MS) { active.started.await() } == null) {
             active.done = true
             movieOutput.stopRecording()
+            media.delete(active.file)
             video = null
             restorePhotoStreams()
             active.finished.complete(Unit)
