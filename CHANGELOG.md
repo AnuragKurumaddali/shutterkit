@@ -16,6 +16,8 @@ All notable changes to ShutterKit are listed here. The format follows [Keep a Ch
 - Video recording on Android with pause, resume, optional sound and a maximum length, saved to the gallery or a directory. Closing the session, switching lens or mode, or the app going to the background stops and saves the recording.
 - Capture modes on Android: `HDR`, `NIGHT` and `PORTRAIT` through CameraX Extensions on lenses whose phone supports them alongside frame analysis, `NATURAL` with no extra processing and quality-first capture, and `AUTO` using the phone's automatic extension where there is one. `CameraCapabilities.captureModes` lists only what the current lens supports, and a session opens straight into the requested mode.
 - Capture modes on iOS: `HDR` with the camera's automatic HDR and quality-first capture, `NIGHT` with low-light boost and quality-first capture on cameras that have it, `PORTRAIT` with depth data embedded in the photo on cameras that can deliver depth, `NATURAL` with speed-first capture and HDR off, and `AUTO` as AVFoundation sets the camera up by default.
+- A docs site at https://anuragkurumaddali.github.io/shutterkit/ with guides for getting started, capture modes, frame analysis, video, permissions, orientation, threading and errors, and testing, plus the API reference. The README has examples for every public API.
+- The sample app's controls are at least 48 dp, have button roles and labels for screen readers, and stay clear of notches and system bars.
 
 ### Not yet
 
