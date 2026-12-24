@@ -231,7 +231,7 @@ Closed ──open──▶ Opening ──ready──▶ Ready ──(setLens)─
 - `CameraSession(...)` opens the camera straight away. On Android it follows the given `LifecycleOwner`: stopped → camera released, state `Opening` again on start. On iOS it follows the app moving to the background and back.
 - `close()` is idempotent. It cancels work in flight (a pending `takePhoto` returns `Failed(SessionClosed)`, an active recording is stopped and saved), releases the camera, and moves to `Closed`. After it, setters do nothing, `takePhoto` returns `Failed(SessionClosed)`, and `setMode` returns `false`.
 - `Failed` is not final: a `setLens` call or the lifecycle starting again retries.
-- Starting and stopping a recording restarts the camera streams, so the state passes through `Opening`. Anything that restarts the camera (a lens or mode change, a new frame size, the lifecycle stopping) stops and saves an active recording first. See ADR 0010.
+- Starting and stopping a recording restarts the camera streams, so the state passes through `Opening`. Anything that restarts the camera (a lens or mode change, a new frame size, the lifecycle stopping) stops and saves an active recording first. See ADR 0010. On iOS, pausing a recording needs iOS 18; before that `pause()` and `resume()` leave it running (ADR 0011).
 - Captures before `Ready` return `Failed(NotReady)`. Setters before `Ready` are remembered and applied once ready.
 
 ## 7. Errors

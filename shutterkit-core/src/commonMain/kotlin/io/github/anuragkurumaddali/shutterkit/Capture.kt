@@ -93,7 +93,10 @@ public interface Recording {
     /** Time recorded so far, not counting pauses. */
     public val elapsedMs: StateFlow<Long>
 
-    /** Pauses the recording. Does nothing if it is already paused or stopped. */
+    /**
+     * Pauses the recording. Does nothing if it is already paused or stopped. On iOS it needs iOS 18; before that
+     * the recording carries on and a warning is logged.
+     */
     public fun pause()
 
     /** Carries on after [pause]. Does nothing if it isn't paused. */

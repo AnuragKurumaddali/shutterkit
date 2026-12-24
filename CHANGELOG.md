@@ -15,8 +15,5 @@ All notable changes to ShutterKit are listed here. The format follows [Keep a Ch
 - The sample app shows the preview with lens, flash, zoom and capture mode controls and a capture button, on Android and iOS.
 - Video recording on Android with pause, resume, optional sound and a maximum length, saved to the gallery or a directory. Closing the session, switching lens or mode, or the app going to the background stops and saves the recording.
 - Capture modes on Android: `HDR`, `NIGHT` and `PORTRAIT` through CameraX Extensions on lenses whose phone supports them alongside frame analysis, `NATURAL` with no extra processing and quality-first capture, and `AUTO` using the phone's automatic extension where there is one. `CameraCapabilities.captureModes` lists only what the current lens supports, and a session opens straight into the requested mode.
+- Video recording on iOS with optional sound and a maximum length, saved as a `.mov` file to the Photos library (add-only access) or a directory, in a 4:3 format up to 1920x1440. Pause and resume need iOS 18; before that the recording carries on (ADR 0011). The app going to the background, closing the session, or switching lens or mode stops and saves the recording.
 - Capture modes on iOS: `HDR` with the camera's automatic HDR and quality-first capture, `NIGHT` with low-light boost and quality-first capture on cameras that have it, `PORTRAIT` with depth data embedded in the photo on cameras that can deliver depth, `NATURAL` with speed-first capture and HDR off, and `AUTO` as AVFoundation sets the camera up by default.
-
-### Not yet
-
-- On iOS `startRecording` returns `VideoResult.Failed(Unsupported)` until the AVFoundation backend records video.

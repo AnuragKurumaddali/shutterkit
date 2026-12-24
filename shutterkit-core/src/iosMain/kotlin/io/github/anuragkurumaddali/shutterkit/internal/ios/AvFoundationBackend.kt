@@ -13,7 +13,9 @@ import io.github.anuragkurumaddali.shutterkit.Lens
 import io.github.anuragkurumaddali.shutterkit.LogLevel
 import io.github.anuragkurumaddali.shutterkit.NormalizedPoint
 import io.github.anuragkurumaddali.shutterkit.PhotoResult
+import io.github.anuragkurumaddali.shutterkit.SaveLocation
 import io.github.anuragkurumaddali.shutterkit.ShutterKitLogger
+import io.github.anuragkurumaddali.shutterkit.VideoResult
 import io.github.anuragkurumaddali.shutterkit.internal.backend.BackendEvent
 import io.github.anuragkurumaddali.shutterkit.internal.backend.BackendException
 import io.github.anuragkurumaddali.shutterkit.internal.backend.CameraBackend
@@ -22,21 +24,35 @@ import io.github.anuragkurumaddali.shutterkit.internal.backend.FailureReason
 import io.github.anuragkurumaddali.shutterkit.internal.backend.FrameRequest
 import io.github.anuragkurumaddali.shutterkit.internal.backend.PhotoRequest
 import io.github.anuragkurumaddali.shutterkit.internal.backend.PreviewSurface
+import io.github.anuragkurumaddali.shutterkit.internal.backend.RecordingEvent
+import io.github.anuragkurumaddali.shutterkit.internal.backend.VideoRequest
 import io.github.anuragkurumaddali.shutterkit.internal.policy.uprightToSource
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCObjectVar
 import kotlinx.cinterop.alloc
+import kotlinx.cinterop.cValue
 import kotlinx.cinterop.memScoped
+import kotlinx.cinterop.CValue
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.useContents
 import kotlinx.cinterop.value
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import platform.AVFoundation.AVAuthorizationStatusAuthorized
 import platform.AVFoundation.AVCaptureConnection
 import platform.AVFoundation.AVCaptureDevice
@@ -56,8 +72,11 @@ import platform.AVFoundation.AVCaptureExposureModeContinuousAutoExposure
 import platform.AVFoundation.AVCaptureExposureModeLocked
 import platform.AVFoundation.AVCaptureFlashModeAuto
 import platform.AVFoundation.AVCaptureFlashModeOff
+import platform.AVFoundation.AVCaptureFileOutput
+import platform.AVFoundation.AVCaptureFileOutputRecordingDelegateProtocol
 import platform.AVFoundation.AVCaptureFlashModeOn
 import platform.AVFoundation.AVCaptureFocusModeContinuousAutoFocus
+import platform.AVFoundation.AVCaptureMovieFileOutput
 import platform.AVFoundation.AVCaptureOutput
 import platform.AVFoundation.AVCapturePhoto
 import platform.AVFoundation.AVCapturePhotoCaptureDelegateProtocol
@@ -69,6 +88,7 @@ import platform.AVFoundation.AVCaptureSession
 import platform.AVFoundation.AVCaptureSessionErrorKey
 import platform.AVFoundation.AVCaptureSessionInterruptionReasonKey
 import platform.AVFoundation.AVCaptureSessionInterruptionReasonVideoDeviceInUseByAnotherClient
+import platform.AVFoundation.AVCaptureSessionPresetHigh
 import platform.AVFoundation.AVCaptureSessionPresetPhoto
 import platform.AVFoundation.AVCaptureSessionRuntimeErrorNotification
 import platform.AVFoundation.AVCaptureSessionWasInterruptedNotification
@@ -82,7 +102,10 @@ import platform.AVFoundation.AVCaptureWhiteBalanceModeLocked
 import platform.AVFoundation.AVErrorApplicationIsNotAuthorizedToUseDevice
 import platform.AVFoundation.AVErrorDeviceNotConnected
 import platform.AVFoundation.AVErrorDeviceWasDisconnected
+import platform.AVFoundation.AVErrorRecordingSuccessfullyFinishedKey
 import platform.AVFoundation.AVErrorUnknown
+import platform.AVFoundation.AVFrameRateRange
+import platform.AVFoundation.AVMediaTypeAudio
 import platform.AVFoundation.AVMediaTypeVideo
 import platform.AVFoundation.AVVideoCodecKey
 import platform.AVFoundation.AVVideoCodecTypeJPEG
@@ -124,6 +147,9 @@ import platform.AVFoundation.whiteBalanceMode
 import platform.CoreFoundation.CFRetain
 import platform.CoreGraphics.CGPointMake
 import platform.CoreMedia.CMSampleBufferGetImageBuffer
+import platform.CoreMedia.CMTime
+import platform.CoreMedia.CMTimeGetSeconds
+import platform.CoreMedia.CMVideoFormatDescriptionGetDimensions
 import platform.CoreMedia.CMSampleBufferGetPresentationTimeStamp
 import platform.CoreMedia.CMSampleBufferRef
 import platform.CoreMedia.CMTimeConvertScale
@@ -135,6 +161,9 @@ import platform.Foundation.NSError
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSNumber
 import platform.Foundation.NSOperationQueue
+import platform.Foundation.NSOperatingSystemVersion
+import platform.Foundation.NSProcessInfo
+import platform.Foundation.NSURL
 import platform.ImageIO.kCGImagePropertyOrientation
 import platform.UIKit.UIApplicationWillEnterForegroundNotification
 import platform.UIKit.UIDevice
@@ -153,14 +182,25 @@ import kotlin.math.tan
 /**
  * AVFoundation translation of [CameraBackend]. One capture session lives as long as the backend; opening a lens
  * swaps its input. Starting and stopping the session block, so they run off the caller's thread. Frames arrive on
- * their own serial queue and are converted there.
+ * their own serial queue and are converted there. While a recording runs, a movie output takes the frame output's
+ * place (ADR 0010).
  */
 internal class AvFoundationBackend(private val logger: ShutterKitLogger) : CameraBackend {
     private val session = AVCaptureSession()
     private val photoOutput = AVCapturePhotoOutput()
     private val videoOutput = AVCaptureVideoDataOutput()
+    private val movieOutput = AVCaptureMovieFileOutput()
     private val converter = FrameConverter()
-    private val photos = PhotoWriter(logger)
+    private val media = MediaWriter(logger)
+
+    /** Finishes recordings and reports their progress; recording callbacks arrive on AVFoundation's threads. */
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /**
+     * Held while the session is reconfigured. A recording the platform ends on its own puts the photo streams back
+     * from [scope], outside the engine's one-call-at-a-time order, so it could otherwise overlap an engine call.
+     */
+    private val configuring = Mutex()
 
     // AVFoundation holds its delegates weakly; these references keep them alive.
     private val frameDelegate = FrameDelegate(::onFrame)
@@ -174,6 +214,9 @@ internal class AvFoundationBackend(private val logger: ShutterKitLogger) : Camer
     private var flash = FlashMode.OFF
     private var exposureLocked = false
     private var modeSetup = modeSetup(null)
+    private var microphone: AVCaptureDeviceInput? = null
+
+    @Volatile private var video: ActiveVideo? = null
 
     /** Device zoom factor at which a virtual device is using its wide lens; the API's 1x. */
     private var wideFactor = 1.0
@@ -246,7 +289,7 @@ internal class AvFoundationBackend(private val logger: ShutterKitLogger) : Camer
             }
     }
 
-    override suspend fun open(id: String, lens: Lens, mode: CaptureMode?): CameraCapabilities = withContext(Dispatchers.IO) {
+    override suspend fun open(id: String, lens: Lens, mode: CaptureMode?): CameraCapabilities = reconfigure {
         if (AVCaptureDevice.authorizationStatusForMediaType(AVMediaTypeVideo) != AVAuthorizationStatusAuthorized) {
             throw BackendException(FailureReason.PERMISSION_DENIED, "Camera access isn't granted")
         }
@@ -275,11 +318,7 @@ internal class AvFoundationBackend(private val logger: ShutterKitLogger) : Camer
                 photoOutput.maxPhotoQualityPrioritization = AVCapturePhotoQualityPrioritizationQuality
             }
             enableDepth(setup.depth)
-            // A fixed, unmirrored orientation for frames; the converter turns them upright for both lenses.
-            videoOutput.connectionWithMediaType(AVMediaTypeVideo)?.let { connection ->
-                unmirror(connection, mirror = false)
-                if (connection.supportsVideoOrientation) connection.videoOrientation = AVCaptureVideoOrientationLandscapeRight
-            }
+            orientFrames()
         } finally {
             session.commitConfiguration()
         }
@@ -296,7 +335,8 @@ internal class AvFoundationBackend(private val logger: ShutterKitLogger) : Camer
     }
 
     override suspend fun close() {
-        withContext(Dispatchers.IO) {
+        scope.cancel()
+        reconfigure {
             session.stopRunning()
             input?.let(session::removeInput)
             input = null
@@ -312,7 +352,7 @@ internal class AvFoundationBackend(private val logger: ShutterKitLogger) : Camer
     }
 
     // Switching depth delivery reconfigures the running session, which blocks until it's done.
-    override suspend fun setMode(mode: CaptureMode?) = withContext(Dispatchers.IO) {
+    override suspend fun setMode(mode: CaptureMode?) = reconfigure {
         val setup = modeSetup(mode)
         session.beginConfiguration()
         try {
@@ -420,10 +460,190 @@ internal class AvFoundationBackend(private val logger: ShutterKitLogger) : Camer
         currentCoroutineContext().ensureActive()
         val data = if (request.keepMetadata) photo.fileDataRepresentation() else photo.fileDataRepresentationWithCustomizer(OrientationOnly())
         data ?: throw BackendException(FailureReason.PLATFORM, "The photo has no image data")
-        val uri = photos.save(data, request.saveTo)
+        val uri = media.savePhoto(data, request.saveTo)
         // Photo dimensions are the sensor's; the capture orientation only turns how the photo is shown.
         return photo.resolvedSettings.photoDimensions.useContents {
             if (sensorRotation(rotation) % 180 == 90) PhotoResult.Saved(uri, height, width) else PhotoResult.Saved(uri, width, height)
+        }
+    }
+
+    override suspend fun startRecording(request: VideoRequest, events: (RecordingEvent) -> Unit) {
+        val device = device ?: throw BackendException(FailureReason.PLATFORM, "No camera open")
+        val mic = if (request.withAudio) microphoneInput() else null
+        val active = ActiveVideo(media.videoFile(request.saveTo), request.saveTo, events)
+        val delegate = RecordingDelegate(
+            started = { active.started.complete(Unit) },
+            finished = { recordedMs, error -> scope.launch { finishRecording(active, maxOf(recordedMs, active.lastMs), error) } },
+        )
+        active.delegate = delegate
+        this.events(BackendEvent.Opening)
+        try {
+            reconfigure { setUpRecording(device, mic) }
+            video = active
+            movieOutput.startRecordingToOutputFileURL(active.file, delegate)
+        } catch (e: Exception) {
+            video = null
+            media.delete(active.file)
+            restorePhotoStreams()
+            throw e
+        }
+        // A recording that fails to start finishes instead, which fails this and puts the photo streams back.
+        // The engine waits on this holding its queue, so it can't wait for ever on a callback that never comes.
+        if (withTimeoutOrNull(START_TIMEOUT_MS) { active.started.await() } == null) {
+            active.done = true
+            movieOutput.stopRecording()
+            video = null
+            restorePhotoStreams()
+            active.finished.complete(Unit)
+            throw BackendException(FailureReason.PLATFORM, "The recording didn't start")
+        }
+        // No frames flow while recording, so nothing else would report that the camera is running again.
+        this.events(BackendEvent.Open)
+        active.progress = scope.launch {
+            while (!active.done) {
+                delay(PROGRESS_INTERVAL_MS)
+                active.lastMs = millis(movieOutput.recordedDuration)
+                events(RecordingEvent.Progress(active.lastMs))
+            }
+        }
+    }
+
+    // Movie outputs only pause from iOS 18 on; see ADR 0011.
+    override suspend fun pauseRecording() {
+        requirePause()
+        movieOutput.pauseRecording()
+    }
+
+    override suspend fun resumeRecording() {
+        requirePause()
+        movieOutput.resumeRecording()
+    }
+
+    override suspend fun stopRecording() {
+        val active = video ?: return
+        movieOutput.stopRecording()
+        active.finished.await()
+    }
+
+    /** Call off the main thread: swaps the frame output for the movie output, which reconfigures the session. */
+    private fun setUpRecording(device: AVCaptureDevice, mic: AVCaptureDeviceInput?) {
+        streaming.store(false)
+        session.beginConfiguration()
+        try {
+            if (videoOutput in session.outputs) session.removeOutput(videoOutput)
+            // Depth goes with photos only and few video formats offer it; recordings use the camera without it.
+            enableDepth(false)
+            // The photo preset can't record, so pick a 4:3 video format, which takes the session off the preset.
+            val formats = device.formats.filterIsInstance<AVCaptureDeviceFormat>()
+            val index = recordingFormat(formats.map(::videoFormat))
+            if (index != null) {
+                configure { it.activeFormat = formats[index] }
+            } else {
+                logger.log(LogLevel.WARN, "No 4:3 video format on this camera; recording at the high preset", null)
+                if (session.canSetSessionPreset(AVCaptureSessionPresetHigh)) session.sessionPreset = AVCaptureSessionPresetHigh
+            }
+            configure { applyMode(it, modeSetup) }
+            if (mic != null) {
+                if (!session.canAddInput(mic)) throw BackendException(FailureReason.UNSUPPORTED, "The microphone can't be used with the camera")
+                session.addInput(mic)
+                microphone = mic
+            }
+            if (!session.canAddOutput(movieOutput)) throw BackendException(FailureReason.UNSUPPORTED, "This camera can't record video")
+            session.addOutput(movieOutput)
+            val connection = movieOutput.connectionWithMediaType(AVMediaTypeVideo)
+                ?: throw BackendException(FailureReason.UNSUPPORTED, "This camera can't record video")
+            unmirror(connection, mirror = false)
+            if (connection.supportsVideoOrientation) connection.videoOrientation = videoOrientationFor(deviceRotationDegrees)
+        } finally {
+            session.commitConfiguration()
+        }
+    }
+
+    private suspend fun finishRecording(active: ActiveVideo, recordedMs: Long, error: NSError?) {
+        // Only a start that was given up on is already done; whatever it left behind isn't anyone's video.
+        if (active.done) {
+            media.delete(active.file)
+            return
+        }
+        active.done = true
+        active.progress?.cancel()
+        val early = !active.started.isCompleted
+        val playable = (error?.userInfo?.get(AVErrorRecordingSuccessfullyFinishedKey) as? NSNumber)?.boolValue ?: false
+        val failure = recordingFailure(error?.code, playable && !early, error?.localizedDescription)
+            ?: if (early) BackendException(FailureReason.PLATFORM, "The recording didn't start") else null
+        val outcome = when {
+            failure != null -> {
+                media.delete(active.file)
+                RecordingEvent.Failed(failure)
+            }
+            else -> try {
+                RecordingEvent.Finished(VideoResult.Saved(media.saveVideo(active.file, active.saveTo), recordedMs))
+            } catch (e: BackendException) {
+                RecordingEvent.Failed(e)
+            }
+        }
+        // A recording that never started reports through startRecording instead.
+        if (!early) active.events(outcome)
+        restorePhotoStreams()
+        if (video === active) video = null
+        if (early && failure != null) active.started.completeExceptionally(failure)
+        active.finished.complete(Unit)
+    }
+
+    /** Puts the frame output and the photo preset back once a recording is over. */
+    private suspend fun restorePhotoStreams() {
+        events(BackendEvent.Opening)
+        try {
+            reconfigure {
+                streaming.store(false)
+                session.beginConfiguration()
+                try {
+                    if (movieOutput in session.outputs) session.removeOutput(movieOutput)
+                    microphone?.let(session::removeInput)
+                    microphone = null
+                    if (session.canSetSessionPreset(AVCaptureSessionPresetPhoto)) session.sessionPreset = AVCaptureSessionPresetPhoto
+                    if (videoOutput !in session.outputs && session.canAddOutput(videoOutput)) session.addOutput(videoOutput)
+                    orientFrames()
+                    enableDepth(modeSetup.depth)
+                } finally {
+                    session.commitConfiguration()
+                }
+                configure { applyMode(it, modeSetup) }
+            }
+        } catch (e: BackendException) {
+            events(BackendEvent.Failed(e))
+        }
+    }
+
+    private fun microphoneInput(): AVCaptureDeviceInput {
+        if (AVCaptureDevice.authorizationStatusForMediaType(AVMediaTypeAudio) != AVAuthorizationStatusAuthorized) {
+            throw BackendException(FailureReason.PERMISSION_DENIED, "Recording sound needs microphone access")
+        }
+        val mic = AVCaptureDevice.defaultDeviceWithMediaType(AVMediaTypeAudio)
+            ?: throw BackendException(FailureReason.UNSUPPORTED, "This device has no microphone")
+        return memScoped {
+            val error = alloc<ObjCObjectVar<NSError?>>()
+            AVCaptureDeviceInput.deviceInputWithDevice(mic, error.ptr)
+                ?: throw BackendException(FailureReason.PLATFORM, error.value?.localizedDescription ?: "The microphone couldn't be opened")
+        }
+    }
+
+    private suspend fun <T> reconfigure(block: suspend () -> T): T = configuring.withLock { withContext(Dispatchers.IO) { block() } }
+
+    private fun requirePause() {
+        val ios18 = cValue<NSOperatingSystemVersion> { majorVersion = 18 }
+        // Kotlin compiles the call whatever the deployment target, so the version has to be checked first.
+        if (!NSProcessInfo.processInfo.isOperatingSystemAtLeastVersion(ios18)) {
+            throw BackendException(FailureReason.UNSUPPORTED, "Pausing a recording needs iOS 18")
+        }
+    }
+
+    /** Call inside a session configuration: the frame output's connection is new each time it's added. */
+    private fun orientFrames() {
+        // A fixed, unmirrored orientation for frames; the converter turns them upright for both lenses.
+        videoOutput.connectionWithMediaType(AVMediaTypeVideo)?.let { connection ->
+            unmirror(connection, mirror = false)
+            if (connection.supportsVideoOrientation) connection.videoOrientation = AVCaptureVideoOrientationLandscapeRight
         }
     }
 
@@ -502,6 +722,32 @@ private const val EXPOSURE_STEP_EV = 1f / 3f
 
 private const val NANOS_PER_SECOND = 1_000_000_000
 
+private const val PROGRESS_INTERVAL_MS = 200L
+
+private const val START_TIMEOUT_MS = 5_000L
+
+private fun millis(time: CValue<CMTime>): Long = (CMTimeGetSeconds(time) * 1000).toLong().coerceAtLeast(0)
+
+private fun videoFormat(format: AVCaptureDeviceFormat): VideoFormat {
+    val maxFps = format.videoSupportedFrameRateRanges.filterIsInstance<AVFrameRateRange>().maxOfOrNull { it.maxFrameRate } ?: 0.0
+    return CMVideoFormatDescriptionGetDimensions(format.formatDescription).useContents { VideoFormat(width, height, maxFps) }
+}
+
+/** One recording: where it's written, who hears about it, and how far it got. */
+private class ActiveVideo(val file: NSURL, val saveTo: SaveLocation, val events: (RecordingEvent) -> Unit) {
+    val started = CompletableDeferred<Unit>()
+    val finished = CompletableDeferred<Unit>()
+
+    // AVFoundation holds the delegate weakly.
+    var delegate: RecordingDelegate? = null
+    var progress: Job? = null
+
+    @Volatile var lastMs = 0L
+
+    /** Set once the outcome is settled, by finishing or by giving up on the start. */
+    @Volatile var done = false
+}
+
 private fun facing(device: AVCaptureDevice): Facing? = when (device.position) {
     AVCaptureDevicePositionBack -> Facing.BACK
     AVCaptureDevicePositionFront -> Facing.FRONT
@@ -579,6 +825,25 @@ private class FrameDelegate(private val onFrame: (CMSampleBufferRef) -> Unit) :
     AVCaptureVideoDataOutputSampleBufferDelegateProtocol {
     override fun captureOutput(output: AVCaptureOutput, didOutputSampleBuffer: CMSampleBufferRef?, fromConnection: AVCaptureConnection) {
         didOutputSampleBuffer?.let(onFrame)
+    }
+}
+
+private class RecordingDelegate(
+    private val started: () -> Unit,
+    private val finished: (recordedMs: Long, NSError?) -> Unit,
+) : NSObject(),
+    AVCaptureFileOutputRecordingDelegateProtocol {
+    override fun captureOutput(output: AVCaptureFileOutput, didStartRecordingToOutputFileAtURL: NSURL, fromConnections: List<*>) {
+        started()
+    }
+
+    override fun captureOutput(
+        output: AVCaptureFileOutput,
+        didFinishRecordingToOutputFileAtURL: NSURL,
+        fromConnections: List<*>,
+        error: NSError?,
+    ) {
+        finished(millis(output.recordedDuration), error)
     }
 }
 

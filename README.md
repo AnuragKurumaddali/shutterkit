@@ -9,7 +9,7 @@
 - Camera preview as a Compose Multiplatform composable
 - Photo capture to the gallery or a file, with metadata kept
 - Burst capture
-- Video recording with pause and resume
+- Video recording with pause and resume (pause needs iOS 18 on iPhone)
 - Front and back cameras, plus ultra-wide and telephoto where the phone has them
 - Zoom, flash and torch
 - Tap to focus, metering point and exposure compensation
