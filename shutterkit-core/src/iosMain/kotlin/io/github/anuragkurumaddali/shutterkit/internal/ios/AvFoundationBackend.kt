@@ -41,6 +41,7 @@ import platform.AVFoundation.AVAuthorizationStatusAuthorized
 import platform.AVFoundation.AVCaptureConnection
 import platform.AVFoundation.AVCaptureDevice
 import platform.AVFoundation.AVCaptureDeviceDiscoverySession
+import platform.AVFoundation.AVCaptureDeviceFormat
 import platform.AVFoundation.AVCaptureDeviceInput
 import platform.AVFoundation.AVCaptureDevicePositionBack
 import platform.AVFoundation.AVCaptureDevicePositionFront
@@ -62,6 +63,7 @@ import platform.AVFoundation.AVCapturePhoto
 import platform.AVFoundation.AVCapturePhotoCaptureDelegateProtocol
 import platform.AVFoundation.AVCapturePhotoFileDataRepresentationCustomizerProtocol
 import platform.AVFoundation.AVCapturePhotoOutput
+import platform.AVFoundation.AVCapturePhotoQualityPrioritizationQuality
 import platform.AVFoundation.AVCapturePhotoSettings
 import platform.AVFoundation.AVCaptureSession
 import platform.AVFoundation.AVCaptureSessionErrorKey
@@ -85,6 +87,8 @@ import platform.AVFoundation.AVMediaTypeVideo
 import platform.AVFoundation.AVVideoCodecKey
 import platform.AVFoundation.AVVideoCodecTypeJPEG
 import platform.AVFoundation.authorizationStatusForMediaType
+import platform.AVFoundation.automaticallyAdjustsVideoHDREnabled
+import platform.AVFoundation.automaticallyEnablesLowLightBoostWhenAvailable
 import platform.AVFoundation.constituentDevices
 import platform.AVFoundation.deviceType
 import platform.AVFoundation.exposureMode
@@ -97,17 +101,22 @@ import platform.AVFoundation.focusPointOfInterest
 import platform.AVFoundation.focusPointOfInterestSupported
 import platform.AVFoundation.hasFlash
 import platform.AVFoundation.hasTorch
+import platform.AVFoundation.isDepthDataDeliveryEnabled
+import platform.AVFoundation.isDepthDataDeliverySupported
 import platform.AVFoundation.isExposureModeSupported
 import platform.AVFoundation.isFocusModeSupported
 import platform.AVFoundation.isTorchModeSupported
 import platform.AVFoundation.isWhiteBalanceModeSupported
+import platform.AVFoundation.lowLightBoostSupported
 import platform.AVFoundation.maxAvailableVideoZoomFactor
 import platform.AVFoundation.maxExposureTargetBias
 import platform.AVFoundation.minAvailableVideoZoomFactor
 import platform.AVFoundation.minExposureTargetBias
 import platform.AVFoundation.position
+import platform.AVFoundation.setDepthDataDeliveryEnabled
 import platform.AVFoundation.setExposureTargetBias
 import platform.AVFoundation.torchMode
+import platform.AVFoundation.videoHDREnabled
 import platform.AVFoundation.videoZoomFactor
 import platform.AVFoundation.virtualDevice
 import platform.AVFoundation.virtualDeviceSwitchOverVideoZoomFactors
@@ -164,6 +173,7 @@ internal class AvFoundationBackend(private val logger: ShutterKitLogger) : Camer
     private var surface: PreviewSurface? = null
     private var flash = FlashMode.OFF
     private var exposureLocked = false
+    private var modeSetup = modeSetup(null)
 
     /** Device zoom factor at which a virtual device is using its wide lens; the API's 1x. */
     private var wideFactor = 1.0
@@ -232,7 +242,7 @@ internal class AvFoundationBackend(private val logger: ShutterKitLogger) : Camer
                 val wide = devices.firstOrNull { it.deviceType == AVCaptureDeviceTypeBuiltInWideAngleCamera }
                 // Virtual devices first: they win the wide lens and switch to the other lenses by zoom on their own.
                 devices.sortedBy { DEVICE_TYPES.indexOf(it.deviceType) }
-                    .map { CameraDescriptor(it.uniqueID, facing, intrinsicZoom(it, wide)) }
+                    .map { CameraDescriptor(it.uniqueID, facing, intrinsicZoom(it, wide), modes(it)) }
             }
     }
 
@@ -245,6 +255,7 @@ internal class AvFoundationBackend(private val logger: ShutterKitLogger) : Camer
             val error = alloc<ObjCObjectVar<NSError?>>()
             AVCaptureDeviceInput.deviceInputWithDevice(device, error.ptr) ?: throw inputFailure(error.value?.code, error.value?.localizedDescription)
         }
+        val setup = modeSetup(mode)
         this@AvFoundationBackend.lens = lens
         streaming.store(false)
         delivered.store(false)
@@ -259,6 +270,11 @@ internal class AvFoundationBackend(private val logger: ShutterKitLogger) : Camer
             for (output in listOf(photoOutput, videoOutput)) {
                 if (output !in session.outputs && session.canAddOutput(output)) session.addOutput(output)
             }
+            // Photo settings asking for more than this raise an exception, so allow every prioritisation up front.
+            if (photoOutput.maxPhotoQualityPrioritization != AVCapturePhotoQualityPrioritizationQuality) {
+                photoOutput.maxPhotoQualityPrioritization = AVCapturePhotoQualityPrioritizationQuality
+            }
+            enableDepth(setup.depth)
             // A fixed, unmirrored orientation for frames; the converter turns them upright for both lenses.
             videoOutput.connectionWithMediaType(AVMediaTypeVideo)?.let { connection ->
                 unmirror(connection, mirror = false)
@@ -270,7 +286,11 @@ internal class AvFoundationBackend(private val logger: ShutterKitLogger) : Camer
         this@AvFoundationBackend.device = device
         wideFactor = wideFactor(device)
         // A virtual device starts on its widest lens; start it on the wide one, where 1x is.
-        configure { it.videoZoomFactor = wideFactor.coerceIn(it.minAvailableVideoZoomFactor, it.maxAvailableVideoZoomFactor) }
+        configure {
+            it.videoZoomFactor = wideFactor.coerceIn(it.minAvailableVideoZoomFactor, it.maxAvailableVideoZoomFactor)
+            applyMode(it, setup)
+        }
+        modeSetup = setup
         if (!session.running) session.startRunning()
         capabilities(device)
     }
@@ -291,9 +311,18 @@ internal class AvFoundationBackend(private val logger: ShutterKitLogger) : Camer
         }
     }
 
-    // No iOS camera offers its own processing yet, so the engine only asks for the plain camera or NATURAL, and
-    // both are the session as configured.
-    override suspend fun setMode(mode: CaptureMode?) = Unit
+    // Switching depth delivery reconfigures the running session, which blocks until it's done.
+    override suspend fun setMode(mode: CaptureMode?) = withContext(Dispatchers.IO) {
+        val setup = modeSetup(mode)
+        session.beginConfiguration()
+        try {
+            enableDepth(setup.depth)
+        } finally {
+            session.commitConfiguration()
+        }
+        configure { applyMode(it, setup) }
+        modeSetup = setup
+    }
 
     override suspend fun setZoom(ratio: Float) = configure {
         it.videoZoomFactor = (ratio * wideFactor).coerceIn(it.minAvailableVideoZoomFactor, it.maxAvailableVideoZoomFactor)
@@ -370,6 +399,9 @@ internal class AvFoundationBackend(private val logger: ShutterKitLogger) : Camer
             FlashMode.ON -> AVCaptureFlashModeOn
         }
         if (photoOutput.supportedFlashModes.any { (it as? NSNumber)?.longValue == flashMode }) settings.flashMode = flashMode
+        // Either one asked for beyond what the output allows raises an exception instead of failing the photo.
+        settings.photoQualityPrioritization = minOf(modeSetup.quality, photoOutput.maxPhotoQualityPrioritization)
+        settings.depthDataDeliveryEnabled = photoOutput.isDepthDataDeliveryEnabled()
 
         val photo = suspendCancellableCoroutine { continuation ->
             val delegate = PhotoDelegate { photo, error ->
@@ -432,6 +464,14 @@ internal class AvFoundationBackend(private val logger: ShutterKitLogger) : Camer
         supportsWhiteBalanceLock = device.isWhiteBalanceModeSupported(AVCaptureWhiteBalanceModeLocked),
     )
 
+    /** Call inside a session configuration: depth delivery depends on the connected camera. */
+    private fun enableDepth(on: Boolean) {
+        val supported = photoOutput.isDepthDataDeliverySupported()
+        if (on && !supported) throw BackendException(FailureReason.UNSUPPORTED, "This camera can't deliver depth with these streams")
+        // Setting it where it isn't supported raises an exception.
+        if (supported) photoOutput.setDepthDataDeliveryEnabled(on)
+    }
+
     private fun configure(block: (AVCaptureDevice) -> Unit) {
         val device = device ?: return
         memScoped {
@@ -473,6 +513,29 @@ private fun intrinsicZoom(device: AVCaptureDevice, wide: AVCaptureDevice?): Floa
     if (device.virtualDevice || wide == null) return 1f
     fun halfAngle(fov: Float) = tan(fov / 2.0 * PI / 180.0)
     return (halfAngle(wide.activeFormat.videoFieldOfView) / halfAngle(device.activeFormat.videoFieldOfView)).toFloat()
+}
+
+/**
+ * Checked before the camera is in the session, so the photo preset hasn't picked a format yet. It only picks among
+ * the formats with the highest photo quality, so only those count: a depth or HDR format the preset never uses would
+ * list a mode that then can't be applied. Portrait needs depth to go with the photo; HDR, the device's automatic
+ * HDR; night, low-light boost.
+ */
+private fun modes(device: AVCaptureDevice): Set<CaptureMode> {
+    val formats = device.formats.filterIsInstance<AVCaptureDeviceFormat>().filter { it.highestPhotoQualitySupported }
+    return offeredModes(
+        hdr = formats.any { it.videoHDRSupported },
+        lowLightBoost = device.lowLightBoostSupported,
+        depth = formats.any { it.supportedDepthDataFormats.isNotEmpty() },
+    )
+}
+
+private fun applyMode(device: AVCaptureDevice, setup: ModeSetup) {
+    device.automaticallyAdjustsVideoHDREnabled = setup.autoHdr
+    // Turning automatic HDR off keeps whatever it last chose, so switch HDR off too.
+    if (!setup.autoHdr && device.activeFormat.videoHDRSupported) device.videoHDREnabled = false
+    // Setting it on a camera without low-light boost raises an exception.
+    if (device.lowLightBoostSupported) device.automaticallyEnablesLowLightBoostWhenAvailable = setup.lowLightBoost
 }
 
 private fun wideFactor(device: AVCaptureDevice): Double {
