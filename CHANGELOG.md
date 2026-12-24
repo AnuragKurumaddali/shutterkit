@@ -4,6 +4,8 @@ All notable changes to ShutterKit are listed here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-24
+
 ### Added
 
 - Project setup: `shutterkit-core` and `shutterkit-compose` modules for Android and iOS, a sample app, CI and Maven Central publishing configuration.
@@ -19,3 +21,6 @@ All notable changes to ShutterKit are listed here. The format follows [Keep a Ch
 - Capture modes on iOS: `HDR` with the camera's automatic HDR and quality-first capture, `NIGHT` with low-light boost and quality-first capture on cameras that have it, `PORTRAIT` with depth data embedded in the photo on cameras that can deliver depth, `NATURAL` with speed-first capture and HDR off, and `AUTO` as AVFoundation sets the camera up by default.
 - A docs site at https://anuragkurumaddali.github.io/shutterkit/ with guides for getting started, capture modes, frame analysis, video, permissions, orientation, threading and errors, and testing, plus the API reference. The README has examples for every public API.
 - The sample app's controls are at least 48 dp, have button roles and labels for screen readers, and stay clear of notches and system bars.
+
+[Unreleased]: https://github.com/AnuragKurumaddali/shutterkit/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/AnuragKurumaddali/shutterkit/releases/tag/v0.1.0

@@ -59,7 +59,6 @@ android {
 
 mavenPublishing {
     publishToMavenCentral()
-    signAllPublications()
 }
 
 // Every public declaration needs KDoc (docs/architecture.md §4).
