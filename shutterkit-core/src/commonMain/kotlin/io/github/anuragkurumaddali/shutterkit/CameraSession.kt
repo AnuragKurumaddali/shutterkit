@@ -27,7 +27,10 @@ public interface CameraSession {
     /** Where the session is in its life. Conflated: collectors see the latest state. */
     public val state: StateFlow<CameraState>
 
-    /** The capture mode really in use, which falls back to [CaptureMode.AUTO] on a lens that lacks the one asked for. */
+    /**
+     * The capture mode really in use, which falls back to [CaptureMode.AUTO] on a lens that lacks the one asked for.
+     * A recording may run on the plain camera without the mode's processing; see [startRecording].
+     */
     public val mode: StateFlow<CaptureMode>
 
     /**
@@ -80,7 +83,7 @@ public interface CameraSession {
      * Frames arrive upright and unmirrored, scaled so their long side is [longSide] pixels, on one analysis thread.
      * If [analyzer] is still busy when a frame is ready, that frame is dropped.
      * Changing [longSide] restarts the camera streams, so the state passes through [CameraState.Opening] again.
-     * On Android no frames arrive while a recording runs; see [startRecording].
+     * No frames arrive while a recording runs; see [startRecording].
      *
      * @param maxFps Most frames per second to deliver. A ceiling, not a promise.
      * @param longSide Length of the frame's long side in pixels.
@@ -111,10 +114,11 @@ public interface CameraSession {
      * (a lens or mode change, a new frame size, the app going to the background) stops and saves the recording
      * first, so [Recording.stop] then returns what was recorded up to that point.
      *
-     * On Android the video is 4:3 like the preview, and recorded with the plain camera even in a capture mode
-     * that uses a camera extension, since extensions don't support video. The frame analyzer gets no frames while
-     * a recording runs, because many cameras can't stream frames and video together. Starting and stopping a
-     * recording restarts the camera streams, so the state passes through [CameraState.Opening].
+     * The video is 4:3 like the preview. The frame analyzer gets no frames while a recording runs, because many
+     * cameras can't stream frames and video together. Starting and stopping a recording restarts the camera
+     * streams, so the state passes through [CameraState.Opening]. Where a capture mode's processing can't record
+     * video (CameraX extensions on Android), the recording and any photo taken during it use the plain camera,
+     * while [mode] keeps showing the mode the session goes back to.
      *
      * @throws IllegalArgumentException if [VideoOptions.maxDurationMs] is 0 or less.
      */
