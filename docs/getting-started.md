@@ -9,10 +9,10 @@ description: Add ShutterKit to a Kotlin Multiplatform project, show a Compose Mu
 
 | | Minimum |
 |---|---|
-| Android | API 23, built on CameraX |
+| Android | API 23 (API 24 for `shutterkit-compose`), built on CameraX |
 | iOS | 16.0, built on AVFoundation |
 | Kotlin | 2.5 |
-| Compose Multiplatform | 1.12, for `shutterkit-compose` |
+| Compose Multiplatform | 1.13, for `shutterkit-compose` |
 
 ## Add the dependency
 
