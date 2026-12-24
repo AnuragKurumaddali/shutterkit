@@ -17,6 +17,7 @@ import io.github.anuragkurumaddali.shutterkit.PhotoResult
 import io.github.anuragkurumaddali.shutterkit.VideoResult
 import io.github.anuragkurumaddali.shutterkit.internal.backend.BackendEvent
 import io.github.anuragkurumaddali.shutterkit.internal.backend.BackendException
+import io.github.anuragkurumaddali.shutterkit.internal.backend.CameraDescriptor
 import io.github.anuragkurumaddali.shutterkit.internal.backend.FailureReason
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -95,6 +96,82 @@ class DefaultCameraSessionTest {
         advanceUntilIdle()
         assertEquals(CaptureMode.NIGHT, session.mode.value)
         assertEquals(listOf("setMode(NIGHT)"), backend.calls)
+    }
+
+    @Test
+    fun captureModes_listOnlySupported() = runTest {
+        backend.cameraList = listOf(
+            CameraDescriptor("back", Facing.BACK, 1f, modes = setOf(CaptureMode.HDR, CaptureMode.PORTRAIT)),
+            CameraDescriptor("front", Facing.FRONT, 1f),
+        )
+        val session = readySession()
+        val modes = setOf(CaptureMode.AUTO, CaptureMode.NATURAL, CaptureMode.HDR, CaptureMode.PORTRAIT)
+        assertEquals(modes, session.capabilities().captureModes)
+        assertFalse(session.setMode(CaptureMode.NIGHT))
+
+        session.setLens(FakeBackend.FRONT)
+        advanceUntilIdle()
+        assertEquals(setOf(CaptureMode.AUTO, CaptureMode.NATURAL), session.capabilities().captureModes)
+    }
+
+    @Test
+    fun setMode_switchesAndReportsInModeFlow() = runTest {
+        backend.cameraList = listOf(CameraDescriptor("back", Facing.BACK, 1f, modes = setOf(CaptureMode.AUTO, CaptureMode.HDR)))
+        val session = readySession()
+        for (mode in listOf(CaptureMode.HDR, CaptureMode.NATURAL, CaptureMode.AUTO)) {
+            assertTrue(session.setMode(mode))
+            advanceUntilIdle()
+            assertEquals(mode, session.mode.value)
+        }
+        assertEquals(listOf("setMode(HDR)", "setMode(NATURAL)", "setMode(AUTO)"), backend.calls)
+    }
+
+    @Test
+    fun autoMode_usesThePlainCamera_whenThePlatformHasNoAutoProcessing() = runTest {
+        backend.cameraList = listOf(CameraDescriptor("back", Facing.BACK, 1f, modes = setOf(CaptureMode.NIGHT)))
+        val session = readySession()
+        assertEquals(listOf<CaptureMode?>(null), backend.openModes)
+        assertEquals(CaptureMode.AUTO, session.mode.value)
+
+        session.setMode(CaptureMode.NIGHT)
+        session.setMode(CaptureMode.AUTO)
+        advanceUntilIdle()
+        assertEquals(listOf("setMode(NIGHT)", "setMode(null)"), backend.calls)
+        assertEquals(CaptureMode.AUTO, session.mode.value)
+    }
+
+    @Test
+    fun open_bindsTheRequestedModeStraightAway() = runTest {
+        val session = session(CameraConfig(mode = CaptureMode.NIGHT))
+        advanceUntilIdle()
+        assertEquals(listOf<CaptureMode?>(CaptureMode.NIGHT), backend.openModes)
+        assertEquals(CaptureMode.NIGHT, session.mode.value)
+        // Switching after Ready would restart a camera that just opened.
+        assertFalse(backend.calls.any { it.startsWith("setMode") }, "${backend.calls}")
+    }
+
+    @Test
+    fun setLens_keepsTheModeOnLensesThatHaveIt() = runTest {
+        val session = readySession()
+        session.setMode(CaptureMode.NIGHT)
+        session.setLens(FakeBackend.FRONT)
+        advanceUntilIdle()
+        assertEquals(CaptureMode.AUTO, session.mode.value)
+        assertEquals(null, backend.openModes.last())
+
+        session.setLens(FakeBackend.BACK)
+        advanceUntilIdle()
+        assertEquals(CaptureMode.NIGHT, session.mode.value)
+        assertEquals(CaptureMode.NIGHT, backend.openModes.last())
+    }
+
+    @Test
+    fun setMode_failingInTheBackend_failsTheSession() = runTest {
+        val session = readySession()
+        backend.modeFailure = BackendException(FailureReason.PLATFORM, "rebind failed")
+        session.setMode(CaptureMode.NIGHT)
+        advanceUntilIdle()
+        assertEquals(CameraState.Failed(CameraError.Platform("rebind failed")), session.state.value)
     }
 
     @Test
@@ -197,7 +274,6 @@ class DefaultCameraSessionTest {
         assertEquals(
             listOf(
                 "open(back)",
-                "setMode(AUTO)",
                 "setZoom(3.0)",
                 "setFlash(AUTO)",
                 "setTorch(true)",
@@ -294,12 +370,12 @@ class DefaultCameraSessionTest {
     }
 
     @Test
-    fun capabilities_listEveryLensAndAlwaysAuto() = runTest {
-        backend.capabilities = FakeBackend.CAPABILITIES.copy(captureModes = emptySet())
+    fun capabilities_listEveryLensAndAlwaysAutoAndNatural() = runTest {
+        backend.cameraList = listOf(CameraDescriptor("back", Facing.BACK, 1f), CameraDescriptor("front", Facing.FRONT, 1f))
         val session = readySession()
         val caps = session.capabilities()
         assertEquals(listOf(FakeBackend.BACK, FakeBackend.FRONT), caps.lenses)
-        assertEquals(setOf(CaptureMode.AUTO), caps.captureModes)
+        assertEquals(setOf(CaptureMode.AUTO, CaptureMode.NATURAL), caps.captureModes)
     }
 
     @Test
