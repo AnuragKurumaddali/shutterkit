@@ -18,7 +18,7 @@ One camera API in common Kotlin code. Write your camera screen once in Compose M
 - Camera preview as a Compose Multiplatform composable, with tap to focus
 - Photo capture to the gallery or a directory, with metadata kept
 - Burst capture
-- Video recording with pause, resume, optional sound and a maximum length (Android for now; iOS is in progress)
+- Video recording with pause, resume, optional sound and a maximum length (pause needs iOS 18 on iPhone)
 - Front and back cameras, plus ultra-wide and telephoto where the phone has them
 - Zoom, flash and torch
 - Tap to focus, metering point and exposure compensation
@@ -46,7 +46,7 @@ One camera API in common Kotlin code. Write your camera screen once in Compose M
 | Focus and metering point | Yes | Yes |
 | Exposure and white balance lock | Where the camera supports it | Where the camera supports it |
 | Frame analyzer (upright RGBA) | Yes | Yes |
-| Video with pause and resume | Yes | Not yet |
+| Video with pause and resume | Yes, `.mp4` | Yes, `.mov`, 4:3 up to 1920x1440; pause needs iOS 18 |
 | `HDR` | CameraX HDR extension, where the phone has it | Automatic HDR with quality-first capture |
 | `NIGHT` | CameraX Night extension, where the phone has it | Low-light boost, on cameras that have it |
 | `PORTRAIT` | CameraX Bokeh extension, where the phone has it | Depth data embedded in the photo, on cameras that deliver depth |

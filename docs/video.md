@@ -5,8 +5,8 @@ description: Record video with pause and resume from common Kotlin code with Shu
 
 # Video
 
-!!! warning "Android only for now"
-    Video recording works on Android. On iOS the AVFoundation recorder isn't finished yet: `startRecording` returns a recording whose `stop()` gives `VideoResult.Failed(CameraError.Unsupported)`. Check `CHANGELOG.md` for when that changes.
+!!! note "Pausing on iOS needs iOS 18"
+    Before iOS 18 the iPhone's recorder can't pause, so `pause()` and `resume()` log a warning and the recording keeps going (ADR 0011). Hide your pause button there, or accept that the recording carries on.
 
 ## Record, pause, resume, stop
 
@@ -58,6 +58,7 @@ VideoOptions(
 - **The frame analyzer gets no frames** until the recording stops. Many cameras can't stream frames and video together, so this is the same on every phone. If your app relies on frames, tell the user while recording.
 - **Capture modes may be dropped.** On Android, CameraX Extensions can't record video, so a recording in `HDR`, `NIGHT`, `PORTRAIT` or an extension-backed `AUTO` uses the plain camera. Photos taken during the recording are plain too. `session.mode` keeps showing the mode the session goes back to afterwards.
 - **Videos are 4:3**, like the preview and photos, so the video shows what the preview showed.
+- **On iOS**, videos are QuickTime `.mov` files at up to 1920x1440, and depth (`PORTRAIT`) is off while recording. HDR and low-light boost keep working. Android writes `.mp4`.
 
 ## When a recording ends on its own
 

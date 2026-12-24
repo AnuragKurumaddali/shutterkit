@@ -12,6 +12,7 @@ import androidx.compose.ui.window.ComposeUIViewController
 import platform.AVFoundation.AVAuthorizationStatusAuthorized
 import platform.AVFoundation.AVAuthorizationStatusNotDetermined
 import platform.AVFoundation.AVCaptureDevice
+import platform.AVFoundation.AVMediaTypeAudio
 import platform.AVFoundation.AVMediaTypeVideo
 import platform.AVFoundation.authorizationStatusForMediaType
 import platform.AVFoundation.requestAccessForMediaType
@@ -46,7 +47,11 @@ private suspend fun askForAccess(): Boolean {
     if (AVCaptureDevice.authorizationStatusForMediaType(AVMediaTypeVideo) == AVAuthorizationStatusNotDetermined) {
         suspendCoroutine { done -> AVCaptureDevice.requestAccessForMediaType(AVMediaTypeVideo) { done.resume(Unit) } }
     }
-    // Photos go to the library, which needs add-only access.
+    // Videos with sound need the microphone; without it the camera still works and sound stays off.
+    if (AVCaptureDevice.authorizationStatusForMediaType(AVMediaTypeAudio) == AVAuthorizationStatusNotDetermined) {
+        suspendCoroutine { done -> AVCaptureDevice.requestAccessForMediaType(AVMediaTypeAudio) { done.resume(Unit) } }
+    }
+    // Photos and videos go to the library, which needs add-only access.
     suspendCoroutine { done -> PHPhotoLibrary.requestAuthorizationForAccessLevel(PHAccessLevelAddOnly) { done.resume(Unit) } }
     return cameraAllowed()
 }
