@@ -16,7 +16,7 @@ import platform.UIKit.UIDeviceOrientation
  */
 internal fun deviceRotationFor(orientation: UIDeviceOrientation): Int? = when (orientation) {
     UIDeviceOrientation.UIDeviceOrientationPortrait -> 0
-    // UIKit names device orientations by where the home button ends up, the opposite of the way it was turned.
+    // Landscape left has the home button on the right: the phone was turned anticlockwise, its top to the left.
     UIDeviceOrientation.UIDeviceOrientationLandscapeLeft -> 90
     UIDeviceOrientation.UIDeviceOrientationPortraitUpsideDown -> 180
     UIDeviceOrientation.UIDeviceOrientationLandscapeRight -> 270

@@ -78,6 +78,8 @@ import platform.AVFoundation.AVCaptureVideoOrientationLandscapeRight
 import platform.AVFoundation.AVCaptureWhiteBalanceModeContinuousAutoWhiteBalance
 import platform.AVFoundation.AVCaptureWhiteBalanceModeLocked
 import platform.AVFoundation.AVErrorApplicationIsNotAuthorizedToUseDevice
+import platform.AVFoundation.AVErrorDeviceNotConnected
+import platform.AVFoundation.AVErrorDeviceWasDisconnected
 import platform.AVFoundation.AVMediaTypeVideo
 import platform.AVFoundation.AVVideoCodecKey
 import platform.AVFoundation.AVVideoCodecTypeJPEG
@@ -168,6 +170,9 @@ internal class AvFoundationBackend(private val logger: ShutterKitLogger) : Camer
     /** Whether Open has been reported since the camera last (re)started. See [onFrame]. */
     private val streaming = AtomicBoolean(false)
 
+    /** Whether the open camera has delivered any frame at all. See [runtimeFailure]. */
+    private val delivered = AtomicBoolean(false)
+
     @Volatile private var lens = Lens(Facing.BACK)
 
     @Volatile private var frameRequest: FrameRequest? = null
@@ -205,7 +210,7 @@ internal class AvFoundationBackend(private val logger: ShutterKitLogger) : Camer
             center.addObserverForName(AVCaptureSessionRuntimeErrorNotification, session, null) { note ->
                 streaming.store(false)
                 val error = note?.userInfo?.get(AVCaptureSessionErrorKey) as? NSError
-                events(BackendEvent.Failed(BackendException(FailureReason.PLATFORM, error?.localizedDescription ?: "The camera stopped")))
+                events(BackendEvent.Failed(runtimeFailure(error?.localizedDescription, delivered.load())))
             },
         )
         main.addOperationWithBlock {
@@ -230,17 +235,18 @@ internal class AvFoundationBackend(private val logger: ShutterKitLogger) : Camer
             }
     }
 
-    override suspend fun open(id: String, lens: Lens): CameraCapabilities = withContext(Dispatchers.IO) {
+    override suspend fun open(id: String, lens: Lens, mode: CaptureMode?): CameraCapabilities = withContext(Dispatchers.IO) {
         if (AVCaptureDevice.authorizationStatusForMediaType(AVMediaTypeVideo) != AVAuthorizationStatusAuthorized) {
             throw BackendException(FailureReason.PERMISSION_DENIED, "Camera access isn't granted")
         }
         val device = AVCaptureDevice.deviceWithUniqueID(id) ?: throw BackendException(FailureReason.NO_CAMERA, "Camera $id is gone")
         val newInput = memScoped {
             val error = alloc<ObjCObjectVar<NSError?>>()
-            AVCaptureDeviceInput.deviceInputWithDevice(device, error.ptr) ?: throw inputFailure(error.value)
+            AVCaptureDeviceInput.deviceInputWithDevice(device, error.ptr) ?: throw inputFailure(error.value?.code, error.value?.localizedDescription)
         }
         this@AvFoundationBackend.lens = lens
         streaming.store(false)
+        delivered.store(false)
         session.beginConfiguration()
         try {
             input?.let(session::removeInput)
@@ -284,8 +290,9 @@ internal class AvFoundationBackend(private val logger: ShutterKitLogger) : Camer
         }
     }
 
-    // Only AUTO is offered until capture modes land, and AUTO is the session as configured.
-    override suspend fun setMode(mode: CaptureMode) = Unit
+    // No iOS camera offers its own processing yet, so the engine only asks for the plain camera or NATURAL, and
+    // both are the session as configured.
+    override suspend fun setMode(mode: CaptureMode?) = Unit
 
     override suspend fun setZoom(ratio: Float) = configure {
         it.videoZoomFactor = (ratio * wideFactor).coerceIn(it.minAvailableVideoZoomFactor, it.maxAvailableVideoZoomFactor)
@@ -390,6 +397,7 @@ internal class AvFoundationBackend(private val logger: ShutterKitLogger) : Camer
     private fun onFrame(sample: CMSampleBufferRef) {
         // A frame from the running session is the reliable sign that the camera works and photos can be taken.
         if (streaming.compareAndSet(expectedValue = false, newValue = true)) events(BackendEvent.Open)
+        delivered.store(true)
         val request = frameRequest ?: return
         val buffer = CMSampleBufferGetImageBuffer(sample) ?: return
         val timestamp = CMTimeConvertScale(CMSampleBufferGetPresentationTimeStamp(sample), NANOS_PER_SECOND, kCMTimeRoundingMethod_Default)
@@ -418,7 +426,7 @@ internal class AvFoundationBackend(private val logger: ShutterKitLogger) : Camer
         exposureStepEv = EXPOSURE_STEP_EV,
         flashModes = if (device.hasFlash) FlashMode.entries.toSet() else setOf(FlashMode.OFF),
         hasTorch = device.hasTorch,
-        captureModes = setOf(CaptureMode.AUTO),
+        captureModes = emptySet(),
         supportsExposureLock = device.isExposureModeSupported(AVCaptureExposureModeLocked),
         supportsWhiteBalanceLock = device.isWhiteBalanceModeSupported(AVCaptureWhiteBalanceModeLocked),
     )
@@ -478,10 +486,25 @@ private fun unmirror(connection: AVCaptureConnection, mirror: Boolean) {
     if (connection.supportsVideoMirroring) connection.videoMirrored = mirror
 }
 
-private fun inputFailure(error: NSError?): BackendException {
-    val reason = if (error?.code == AVErrorApplicationIsNotAuthorizedToUseDevice) FailureReason.PERMISSION_DENIED else FailureReason.PLATFORM
-    return BackendException(reason, error?.localizedDescription ?: "The camera couldn't be opened")
+internal fun inputFailure(code: Long?, message: String?): BackendException {
+    val reason = when (code) {
+        AVErrorApplicationIsNotAuthorizedToUseDevice -> FailureReason.PERMISSION_DENIED
+        AVErrorDeviceNotConnected, AVErrorDeviceWasDisconnected -> FailureReason.NO_CAMERA
+        else -> FailureReason.PLATFORM
+    }
+    return BackendException(reason, message ?: "The camera couldn't be opened")
 }
+
+/**
+ * A capture session that fails before its camera has delivered a single frame has no camera it can use, as on the
+ * Simulator, whose stub camera is listed but can't run. A failure after frames have flowed is a platform error.
+ */
+internal fun runtimeFailure(message: String?, delivered: Boolean): BackendException =
+    if (delivered) {
+        BackendException(FailureReason.PLATFORM, message ?: "The camera stopped")
+    } else {
+        BackendException(FailureReason.NO_CAMERA, "No camera on this device can be started")
+    }
 
 @Suppress("UNCHECKED_CAST")
 private fun cfKey(key: platform.CoreFoundation.CFStringRef?): String = CFBridgingRelease(CFRetain(key)) as String

@@ -23,14 +23,18 @@ import io.github.anuragkurumaddali.shutterkit.VideoResult
 import io.github.anuragkurumaddali.shutterkit.internal.backend.BackendEvent
 import io.github.anuragkurumaddali.shutterkit.internal.backend.BackendException
 import io.github.anuragkurumaddali.shutterkit.internal.backend.CameraBackend
+import io.github.anuragkurumaddali.shutterkit.internal.backend.CameraDescriptor
 import io.github.anuragkurumaddali.shutterkit.internal.backend.FailureReason
 import io.github.anuragkurumaddali.shutterkit.internal.backend.FrameRequest
 import io.github.anuragkurumaddali.shutterkit.internal.backend.PhotoRequest
 import io.github.anuragkurumaddali.shutterkit.internal.backend.PreviewSurface
 import io.github.anuragkurumaddali.shutterkit.internal.policy.FrameThrottle
 import io.github.anuragkurumaddali.shutterkit.internal.policy.cameraErrorFor
+import io.github.anuragkurumaddali.shutterkit.internal.policy.captureModes
 import io.github.anuragkurumaddali.shutterkit.internal.policy.clampZoom
 import io.github.anuragkurumaddali.shutterkit.internal.policy.lensIds
+import io.github.anuragkurumaddali.shutterkit.internal.policy.modeToUse
+import io.github.anuragkurumaddali.shutterkit.internal.policy.processingFor
 import io.github.anuragkurumaddali.shutterkit.internal.policy.requireUnitPoint
 import io.github.anuragkurumaddali.shutterkit.internal.policy.roundExposure
 import kotlinx.coroutines.CancellationException
@@ -78,8 +82,13 @@ internal class DefaultCameraSession(
     private var exposureEv = 0f
     private var focusPoint: NormalizedPoint? = null
     private var locked = false
-    private var lensIds: Map<Lens, String>? = null
+    private var cameras: List<CameraDescriptor>? = null
     private var openLens: Lens? = null
+    private var offeredModes: Set<CaptureMode> = emptySet()
+
+    /** The mode the backend has applied on the open camera, so an unchanged one isn't sent again. */
+    private var appliedMode = CaptureMode.AUTO
+
     private var capabilities: CameraCapabilities? = null
 
     override val state: StateFlow<CameraState> = stateFlow.asStateFlow()
@@ -220,11 +229,17 @@ internal class DefaultCameraSession(
         openLens = null
         capabilities = null
         try {
-            val ids = lensIds ?: lensIds(backend.cameras()).also { lensIds = it }
+            val cameras = cameras ?: backend.cameras().also { cameras = it }
+            val ids = lensIds(cameras)
             if (ids.isEmpty()) throw BackendException(FailureReason.NO_CAMERA, "This device has no camera")
             val id = ids[lens] ?: throw BackendException(FailureReason.UNSUPPORTED, "$lens isn't on this device")
-            val opened = backend.open(id, lens)
-            capabilities = opened.copy(lenses = ids.keys.toList(), captureModes = opened.captureModes + CaptureMode.AUTO)
+            val offered = cameras.first { it.id == id }.modes
+            // Opening straight into the mode saves restarting the camera for it right after it opens.
+            val mode = modeToUse(requestedMode, offered)
+            val opened = backend.open(id, lens, processingFor(mode, offered))
+            offeredModes = offered
+            appliedMode = mode
+            capabilities = opened.copy(lenses = ids.keys.toList(), captureModes = captureModes(offered))
             openLens = lens
         } catch (e: CancellationException) {
             throw e
@@ -249,10 +264,21 @@ internal class DefaultCameraSession(
     }
 
     private suspend fun applyMode() {
-        val caps = capabilities ?: return
-        val mode = if (requestedMode in caps.captureModes) requestedMode else CaptureMode.AUTO
+        if (capabilities == null) return
+        val mode = modeToUse(requestedMode, offeredModes)
         if (mode != requestedMode) log(LogLevel.INFO, "$requestedMode isn't available on $openLens, using AUTO", null)
-        backend.setMode(mode)
+        if (mode != appliedMode) {
+            try {
+                backend.setMode(processingFor(mode, offeredModes))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                // Switching can restart the camera; if that fails there is no camera left to report Ready about.
+                fail(e)
+                return
+            }
+            appliedMode = mode
+        }
         modeFlow.value = mode
     }
 
