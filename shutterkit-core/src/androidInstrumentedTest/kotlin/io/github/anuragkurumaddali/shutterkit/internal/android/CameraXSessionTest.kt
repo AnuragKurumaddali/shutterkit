@@ -15,6 +15,7 @@ import androidx.test.rule.GrantPermissionRule
 import io.github.anuragkurumaddali.shutterkit.CameraContext
 import io.github.anuragkurumaddali.shutterkit.CameraSession
 import io.github.anuragkurumaddali.shutterkit.CameraState
+import io.github.anuragkurumaddali.shutterkit.CaptureMode
 import io.github.anuragkurumaddali.shutterkit.Facing
 import io.github.anuragkurumaddali.shutterkit.Lens
 import io.github.anuragkurumaddali.shutterkit.PhotoOptions
@@ -132,6 +133,23 @@ class CameraXSessionTest {
         awaitReady()
         val burst = session.takeBurst(3, PhotoOptions(saveTo = SaveLocation.Directory(photos.path)))
         assertEquals(3, burst.filterIsInstance<PhotoResult.Saved>().map { it.uri }.distinct().size)
+    }
+
+    @Test
+    fun everyListedMode_streamsFramesAndTakesPhotos() = runBlocking {
+        val modes = awaitReady().capabilities.captureModes
+        assertTrue("$modes", CaptureMode.AUTO in modes && CaptureMode.NATURAL in modes)
+        for (mode in modes.reversed()) {
+            assertTrue("$mode", session.setMode(mode))
+            withTimeout(TIMEOUT_MS) { session.mode.first { it == mode } }
+            // A new mode can restart the camera; a frame shows the new streams are running.
+            val frame = CompletableDeferred<Unit>()
+            session.setFrameAnalyzer({ frame.complete(Unit) })
+            withTimeout(TIMEOUT_MS) { frame.await() }
+            awaitReady()
+            val photo = session.takePhoto(PhotoOptions(saveTo = SaveLocation.Directory(photos.path)))
+            assertTrue("$mode: $photo", photo is PhotoResult.Saved)
+        }
     }
 
     @Test

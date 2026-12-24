@@ -12,7 +12,7 @@ package io.github.anuragkurumaddali.shutterkit
  * @property exposureStepEv Smallest exposure change the lens can make, in EV. 0 when it has no compensation.
  * @property flashModes Flash modes the current lens supports. Always contains [FlashMode.OFF].
  * @property hasTorch Whether the current lens has a light that can stay on.
- * @property captureModes Capture modes the current lens really supports. Always contains [CaptureMode.AUTO].
+ * @property captureModes Capture modes the current lens really supports. Always contains [CaptureMode.AUTO] and [CaptureMode.NATURAL].
  * @property supportsExposureLock Whether auto exposure can be locked.
  * @property supportsWhiteBalanceLock Whether auto white balance can be locked.
  */

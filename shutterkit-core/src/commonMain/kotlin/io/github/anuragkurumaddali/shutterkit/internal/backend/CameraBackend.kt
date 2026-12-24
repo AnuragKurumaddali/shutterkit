@@ -33,15 +33,21 @@ internal interface CameraBackend {
     suspend fun cameras(): List<CameraDescriptor>
 
     /**
-     * Opens the camera with [id] in place of any open one; [lens] is what frames from it are labelled with.
-     * Returns its capabilities with an empty lens list. [BackendEvent.Open] follows once the camera is running.
+     * Opens the camera with [id] in place of any open one, applying [mode] as [setMode] would; [lens] is what
+     * frames from it are labelled with. Returns its capabilities with empty lens and mode lists, since the engine
+     * fills those in. [BackendEvent.Open] follows once the camera is running.
      */
-    suspend fun open(id: String, lens: Lens): CameraCapabilities
+    suspend fun open(id: String, lens: Lens, mode: CaptureMode?): CameraCapabilities
 
     /** Releases the camera for good. */
     suspend fun close()
 
-    suspend fun setMode(mode: CaptureMode)
+    /**
+     * Applies the platform's processing for [mode], which is one the open camera's [CameraDescriptor.modes]
+     * offers or [CaptureMode.NATURAL]. Null is the plain camera with no processing. May restart the camera,
+     * in which case [BackendEvent.Opening] and [BackendEvent.Open] follow.
+     */
+    suspend fun setMode(mode: CaptureMode?)
 
     suspend fun setZoom(ratio: Float)
 
@@ -63,7 +69,16 @@ internal interface CameraBackend {
     suspend fun takePhoto(request: PhotoRequest): PhotoResult.Saved
 }
 
-internal data class CameraDescriptor(val id: String, val facing: Facing, val intrinsicZoom: Float)
+/**
+ * One camera the platform exposes. [modes] are the capture modes it has its own processing for, usable together
+ * with every stream ShutterKit binds; [CaptureMode.AUTO] there means the platform's automatic processing.
+ */
+internal data class CameraDescriptor(
+    val id: String,
+    val facing: Facing,
+    val intrinsicZoom: Float,
+    val modes: Set<CaptureMode> = emptySet(),
+)
 
 internal sealed interface BackendEvent {
     /** The camera is (re)opening, for example after the lifecycle stopped it. */

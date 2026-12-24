@@ -11,9 +11,10 @@ All notable changes to ShutterKit are listed here. The format follows [Keep a Ch
 - The Android implementation on CameraX, following the device's orientation for photos and frames.
 - `CameraPreview` and `rememberCameraSession` in `shutterkit-compose`, with taps converted to image coordinates. Android only for now.
 - `shutterkit-testing` with `FakeCameraSession` and `testFrame`.
-- The sample app shows the preview with lens, flash and zoom controls and a capture button.
+- The sample app shows the preview with lens, flash, zoom and capture mode controls and a capture button.
+- Capture modes on Android: `HDR`, `NIGHT` and `PORTRAIT` through CameraX Extensions on lenses whose phone supports them alongside frame analysis, `NATURAL` with no extra processing and quality-first capture, and `AUTO` using the phone's automatic extension where there is one. `CameraCapabilities.captureModes` lists only what the current lens supports, and a session opens straight into the requested mode.
 
 ### Not yet
 
 - iOS sessions fail with `CameraError.Unsupported` until the AVFoundation backend lands.
-- Only `CaptureMode.AUTO` is offered, and `startRecording` returns `VideoResult.Failed(Unsupported)`.
+- `startRecording` returns `VideoResult.Failed(Unsupported)`.

@@ -86,7 +86,7 @@ public data class CameraCapabilities(
     val exposureStepEv: Float,
     val flashModes: Set<FlashMode>,
     val hasTorch: Boolean,
-    val captureModes: Set<CaptureMode>,                           // always contains AUTO
+    val captureModes: Set<CaptureMode>,                           // always contains AUTO and NATURAL
     val supportsExposureLock: Boolean,
     val supportsWhiteBalanceLock: Boolean,
 )

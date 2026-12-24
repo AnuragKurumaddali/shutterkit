@@ -44,6 +44,7 @@ fun App() {
     val session = rememberCameraSession()
     val state by session.state.collectAsState()
     val ready = state as? CameraState.Ready
+    val mode by session.mode.collectAsState()
     var flash by remember { mutableStateOf(FlashMode.OFF) }
     var zoom by remember { mutableStateOf(1f) }
     var message by remember { mutableStateOf("") }
@@ -70,6 +71,11 @@ fun App() {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    caps.captureModes.forEach { option ->
+                        Chip(option.name.lowercase(), selected = mode == option) { session.setMode(option) }
+                    }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(0.5f, 1f, 2f, 5f).filter { it in caps.zoomRange }.forEach { ratio ->
                         Chip("${ratio}x", selected = zoom == ratio) {
