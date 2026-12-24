@@ -11,7 +11,7 @@ One camera API in common Kotlin code. Write your camera screen once in Compose M
 
 **Docs and guides:** <https://anuragkurumaddali.github.io/shutterkit/> · **API reference:** <https://anuragkurumaddali.github.io/shutterkit/api/>
 
-> ShutterKit is in early development. The first release, 0.1.0, is on its way. Watch the repo to hear when it lands.
+> ShutterKit is at 0.1.0, its first release. The API can still change before 1.0; the [changelog](CHANGELOG.md) lists what changed in each version.
 
 ## Features
 
@@ -78,7 +78,7 @@ kotlin {
 | `shutterkit-compose` | `CameraPreview` and `rememberCameraSession` for Compose Multiplatform. |
 | `shutterkit-testing` | `FakeCameraSession` and `testFrame` for your unit tests. |
 
-0.1.0 isn't on Maven Central yet. Until it is, run `./gradlew publishToMavenLocal` in a clone of this repo, add `mavenLocal()` to your repositories and use `0.1.0-SNAPSHOT`.
+0.1.0 isn't on Maven Central yet. Until it is, check out the `v0.1.0` tag in a clone of this repo, run `./gradlew publishToMavenLocal -PRELEASE_SIGNING_ENABLED=false` (release builds are signed for Maven Central, and the flag skips that), add `mavenLocal()` to your repositories and use `0.1.0`.
 
 Your app declares and asks for the camera permission itself; ShutterKit never shows a prompt. See [Permissions](https://anuragkurumaddali.github.io/shutterkit/permissions/) for the manifest entries, `Info.plist` keys and code for both platforms.
 
