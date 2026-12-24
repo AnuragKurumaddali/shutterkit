@@ -1,0 +1,53 @@
+name: Feature request
+description: Suggest a new camera feature or a change to the API.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For anything bigger than a small change, agree the approach here before writing code. The design rules are in [docs/architecture.md](https://github.com/AnuragKurumaddali/shutterkit/blob/main/docs/architecture.md).
+  - type: textarea
+    id: why
+    attributes:
+      label: What it's for
+      description: The problem it solves in your app.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API or behaviour
+      description: The calls, types or behaviour you have in mind. A short Kotlin sketch helps.
+      render: kotlin
+    validations:
+      required: true
+  - type: input
+    id: architecture
+    attributes:
+      label: Architecture section
+      description: The section of docs/architecture.md it touches.
+      placeholder: "§4 Public API, §6 Lifecycle"
+  - type: textarea
+    id: setup
+    attributes:
+      label: "How to test: setup"
+      description: Phone or emulator, the sample app or your own app, and anything the steps assume.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "How to test: steps"
+      description: Numbered, each with the expected result.
+      value: |
+        1. Do:
+           Expected:
+        2. Do:
+           Expected:
+    validations:
+      required: true
+  - type: textarea
+    id: rechecks
+    attributes:
+      label: "How to test: related re-checks"
+      description: Nearby behaviour the change could break, such as a lens switch or the app going to the background.
