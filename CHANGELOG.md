@@ -14,8 +14,8 @@ All notable changes to ShutterKit are listed here. The format follows [Keep a Ch
 - `shutterkit-testing` with `FakeCameraSession` and `testFrame`.
 - The sample app shows the preview with lens, flash, zoom and capture mode controls and a capture button, on Android and iOS.
 - Capture modes on Android: `HDR`, `NIGHT` and `PORTRAIT` through CameraX Extensions on lenses whose phone supports them alongside frame analysis, `NATURAL` with no extra processing and quality-first capture, and `AUTO` using the phone's automatic extension where there is one. `CameraCapabilities.captureModes` lists only what the current lens supports, and a session opens straight into the requested mode.
+- Capture modes on iOS: `HDR` with the camera's automatic HDR and quality-first capture, `NIGHT` with low-light boost and quality-first capture on cameras that have it, `PORTRAIT` with depth data embedded in the photo on cameras that can deliver depth, `NATURAL` with speed-first capture and HDR off, and `AUTO` as AVFoundation sets the camera up by default.
 
 ### Not yet
 
-- Capture modes on iOS: only `AUTO` and `NATURAL` are offered there, and both take the same photo for now.
 - `startRecording` returns `VideoResult.Failed(Unsupported)`.
