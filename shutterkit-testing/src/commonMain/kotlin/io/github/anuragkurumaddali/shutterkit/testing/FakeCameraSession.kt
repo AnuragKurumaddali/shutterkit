@@ -121,8 +121,9 @@ public class FakeCameraSession(
         return List(count) { photo() }
     }
 
-    /** Records the call and returns a recording that stops with a fake saved video. */
+    /** Records the call and returns a recording that stops with a fake saved video. Checks its arguments as a real session does. */
     override fun startRecording(options: VideoOptions): Recording {
+        options.maxDurationMs?.let { require(it > 0) { "maxDurationMs must be more than 0, was $it" } }
         record("startRecording")
         val result = when (val error = captureError()) {
             null -> VideoResult.Saved("fake://video/1", durationMs = 0)

@@ -14,6 +14,7 @@ import io.github.anuragkurumaddali.shutterkit.NormalizedPoint
 import io.github.anuragkurumaddali.shutterkit.PhotoResult
 import io.github.anuragkurumaddali.shutterkit.SaveLocation
 import io.github.anuragkurumaddali.shutterkit.ShutterKitLogger
+import io.github.anuragkurumaddali.shutterkit.VideoResult
 import io.github.anuragkurumaddali.shutterkit.internal.policy.FrameThrottle
 
 /**
@@ -67,6 +68,21 @@ internal interface CameraBackend {
     suspend fun setPreview(surface: PreviewSurface?)
 
     suspend fun takePhoto(request: PhotoRequest): PhotoResult.Saved
+
+    /**
+     * Starts recording on the open camera and returns once it has started. [events] gets the time recorded so far,
+     * not counting pauses, and then exactly one [RecordingEvent.Finished] or [RecordingEvent.Failed], from any
+     * thread, including when the platform ends the recording on its own. Only one recording runs at a time.
+     */
+    suspend fun startRecording(request: VideoRequest, events: (RecordingEvent) -> Unit): Unit =
+        throw BackendException(FailureReason.UNSUPPORTED, "Video recording")
+
+    suspend fun pauseRecording() = Unit
+
+    suspend fun resumeRecording() = Unit
+
+    /** Stops the recording and returns once its outcome has been reported. Does nothing when none is running. */
+    suspend fun stopRecording() = Unit
 }
 
 /**
@@ -99,6 +115,16 @@ internal class BackendException(
     message: String,
     cause: Throwable? = null,
 ) : Exception(message, cause)
+
+internal class VideoRequest(val saveTo: SaveLocation, val withAudio: Boolean)
+
+internal sealed interface RecordingEvent {
+    data class Progress(val elapsedMs: Long) : RecordingEvent
+
+    data class Finished(val video: VideoResult.Saved) : RecordingEvent
+
+    data class Failed(val failure: BackendException) : RecordingEvent
+}
 
 internal class PhotoRequest(val saveTo: SaveLocation, val mirror: Boolean, val keepMetadata: Boolean)
 

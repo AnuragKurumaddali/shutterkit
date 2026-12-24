@@ -28,6 +28,8 @@ import io.github.anuragkurumaddali.shutterkit.internal.backend.FailureReason
 import io.github.anuragkurumaddali.shutterkit.internal.backend.FrameRequest
 import io.github.anuragkurumaddali.shutterkit.internal.backend.PhotoRequest
 import io.github.anuragkurumaddali.shutterkit.internal.backend.PreviewSurface
+import io.github.anuragkurumaddali.shutterkit.internal.backend.RecordingEvent
+import io.github.anuragkurumaddali.shutterkit.internal.backend.VideoRequest
 import io.github.anuragkurumaddali.shutterkit.internal.policy.FrameThrottle
 import io.github.anuragkurumaddali.shutterkit.internal.policy.cameraErrorFor
 import io.github.anuragkurumaddali.shutterkit.internal.policy.captureModes
@@ -38,9 +40,11 @@ import io.github.anuragkurumaddali.shutterkit.internal.policy.processingFor
 import io.github.anuragkurumaddali.shutterkit.internal.policy.requireUnitPoint
 import io.github.anuragkurumaddali.shutterkit.internal.policy.roundExposure
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
@@ -53,6 +57,9 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.concurrent.Volatile
 
 /**
  * The session engine: every decision the public API promises, made once for all platforms.
@@ -90,6 +97,10 @@ internal class DefaultCameraSession(
     private var appliedMode = CaptureMode.AUTO
 
     private var capabilities: CameraCapabilities? = null
+
+    /** The frame size the streams run at; the public API promises that changing it restarts them. */
+    private var analysisLongSide = 640
+    private var recording: SessionRecording? = null
 
     override val state: StateFlow<CameraState> = stateFlow.asStateFlow()
     override val mode: StateFlow<CaptureMode> = modeFlow.asStateFlow()
@@ -135,7 +146,13 @@ internal class DefaultCameraSession(
     override fun setFrameAnalyzer(analyzer: FrameAnalyzer?, maxFps: Int, longSide: Int) {
         require(maxFps in 1..60) { "maxFps must be within 1..60, was $maxFps" }
         require(longSide in 64..4096) { "longSide must be within 64..4096, was $longSide" }
-        command { backend.setFrameAnalysis(analyzer?.let { FrameRequest(it, FrameThrottle(maxFps), longSide) }) }
+        command {
+            if (analyzer != null && longSide != analysisLongSide) {
+                stopActiveRecording()
+                analysisLongSide = longSide
+            }
+            backend.setFrameAnalysis(analyzer?.let { FrameRequest(it, FrameThrottle(maxFps), longSide) })
+        }
     }
 
     override fun setPreviewSurface(surface: PreviewSurface?) = command { backend.setPreview(surface) }
@@ -148,12 +165,14 @@ internal class DefaultCameraSession(
     }
 
     override fun startRecording(options: VideoOptions): Recording {
-        val error = when {
-            closed.value -> CameraError.SessionClosed
-            !isReady() -> CameraError.NotReady
-            else -> CameraError.Unsupported("Video recording")
+        options.maxDurationMs?.let { require(it > 0) { "maxDurationMs must be more than 0, was $it" } }
+        val recording = SessionRecording(options.maxDurationMs)
+        val start = scope.launch { lock.withLock { if (!closed.value) start(recording, options) } }
+        // A start that never ran, because the session closed first, still owes stop() an answer.
+        start.invokeOnCompletion {
+            if (!recording.started) recording.finish(VideoResult.Failed(CameraError.SessionClosed))
         }
-        return FailedRecording(VideoResult.Failed(error))
+        return recording
     }
 
     override fun close() {
@@ -164,6 +183,11 @@ internal class DefaultCameraSession(
         // Released on a fresh scope once in-flight commands have unwound, so the backend sees no call after close.
         CoroutineScope(dispatcher).launch {
             work.join()
+            activeRecording()?.let { active ->
+                runCatching { withTimeoutOrNull(STOP_TIMEOUT_MS) { backend.stopRecording() } }
+                    .onFailure { log(LogLevel.WARN, "Stopping the recording failed", it) }
+                active.finish(VideoResult.Failed(CameraError.SessionClosed))
+            }
             runCatching { backend.close() }.onFailure { log(LogLevel.WARN, "Releasing the camera failed", it) }
         }
     }
@@ -201,6 +225,44 @@ internal class DefaultCameraSession(
         }
     }
 
+    private suspend fun start(recording: SessionRecording, options: VideoOptions) {
+        val refused = when {
+            !isReady() -> CameraError.NotReady
+            activeRecording() != null -> CameraError.Unsupported("A second recording while one is running")
+            else -> null
+        }
+        if (refused != null) {
+            recording.finish(VideoResult.Failed(refused))
+            return
+        }
+        try {
+            // Once the platform is recording, close() has to know about it to stop and save it.
+            withContext(NonCancellable) {
+                backend.startRecording(VideoRequest(options.saveTo, options.withAudio), recording::onEvent)
+            }
+            this.recording = recording
+            recording.started = true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            log(LogLevel.WARN, "Recording didn't start", e)
+            recording.finish(VideoResult.Failed(cameraErrorFor(e)))
+        }
+    }
+
+    private fun activeRecording(): SessionRecording? = recording?.takeIf { !it.result.isCompleted }
+
+    private suspend fun stop(recording: SessionRecording) {
+        if (activeRecording() !== recording || recording.stopping) return
+        recording.stopping = true
+        backend.stopRecording()
+    }
+
+    /** The camera is about to restart, which would cut the recording off, so it is saved first. */
+    private suspend fun stopActiveRecording() {
+        activeRecording()?.let { stop(it) }
+    }
+
     /** Remembers a setting and, when the camera is ready, applies just that one: re-sending focus would refocus. */
     private fun setting(update: () -> Unit, apply: suspend (CameraCapabilities) -> Unit) = command {
         update()
@@ -225,6 +287,7 @@ internal class DefaultCameraSession(
     }
 
     private suspend fun open() {
+        stopActiveRecording()
         setState(CameraState.Opening)
         openLens = null
         capabilities = null
@@ -268,6 +331,7 @@ internal class DefaultCameraSession(
         val mode = modeToUse(requestedMode, offeredModes)
         if (mode != requestedMode) log(LogLevel.INFO, "$requestedMode isn't available on $openLens, using AUTO", null)
         if (mode != appliedMode) {
+            stopActiveRecording()
             try {
                 backend.setMode(processingFor(mode, offeredModes))
             } catch (e: CancellationException) {
@@ -325,14 +389,63 @@ internal class DefaultCameraSession(
         } catch (_: Exception) {
         }
     }
+
+    /**
+     * One call to [startRecording]. [result] and [elapsedMs] are safe from any thread; [paused] and [stopping]
+     * are touched only while holding [lock].
+     */
+    private inner class SessionRecording(private val maxDurationMs: Long?) : Recording {
+        private val elapsed = MutableStateFlow(0L)
+        private val maxReached = MutableStateFlow(false)
+        val result = CompletableDeferred<VideoResult>()
+
+        @Volatile var started = false
+        var paused = false
+        var stopping = false
+
+        override val elapsedMs: StateFlow<Long> = elapsed.asStateFlow()
+
+        override fun pause() = command {
+            if (activeRecording() === this && !paused && !stopping) {
+                backend.pauseRecording()
+                paused = true
+            }
+        }
+
+        override fun resume() = command {
+            if (activeRecording() === this && paused && !stopping) {
+                backend.resumeRecording()
+                paused = false
+            }
+        }
+
+        override suspend fun stop(): VideoResult {
+            if (!result.isCompleted) command { stop(this) }
+            return result.await()
+        }
+
+        fun onEvent(event: RecordingEvent) {
+            when (event) {
+                is RecordingEvent.Progress -> {
+                    elapsed.value = event.elapsedMs
+                    val max = maxDurationMs ?: return
+                    if (event.elapsedMs >= max && maxReached.compareAndSet(expect = false, update = true)) {
+                        command { stop(this) }
+                    }
+                }
+                is RecordingEvent.Finished -> finish(event.video)
+                is RecordingEvent.Failed -> {
+                    log(LogLevel.WARN, "Recording failed", event.failure)
+                    finish(VideoResult.Failed(cameraErrorFor(event.failure)))
+                }
+            }
+        }
+
+        fun finish(outcome: VideoResult) {
+            result.complete(outcome)
+        }
+    }
 }
 
-private class FailedRecording(private val result: VideoResult) : Recording {
-    override val elapsedMs: StateFlow<Long> = MutableStateFlow(0L)
-
-    override fun pause() = Unit
-
-    override fun resume() = Unit
-
-    override suspend fun stop(): VideoResult = result
-}
+/** How long close() waits for an active recording to be saved before releasing the camera anyway. */
+private const val STOP_TIMEOUT_MS = 5_000L

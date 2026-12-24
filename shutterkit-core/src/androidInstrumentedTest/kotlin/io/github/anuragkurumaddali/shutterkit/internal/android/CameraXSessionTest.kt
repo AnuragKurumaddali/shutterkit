@@ -4,6 +4,7 @@
 package io.github.anuragkurumaddali.shutterkit.internal.android
 
 import android.Manifest
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import androidx.exifinterface.media.ExifInterface
 import androidx.lifecycle.Lifecycle
@@ -13,6 +14,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import io.github.anuragkurumaddali.shutterkit.CameraContext
+import io.github.anuragkurumaddali.shutterkit.CameraError
 import io.github.anuragkurumaddali.shutterkit.CameraSession
 import io.github.anuragkurumaddali.shutterkit.CameraState
 import io.github.anuragkurumaddali.shutterkit.CaptureMode
@@ -20,13 +22,18 @@ import io.github.anuragkurumaddali.shutterkit.Facing
 import io.github.anuragkurumaddali.shutterkit.Lens
 import io.github.anuragkurumaddali.shutterkit.PhotoOptions
 import io.github.anuragkurumaddali.shutterkit.PhotoResult
+import io.github.anuragkurumaddali.shutterkit.Recording
 import io.github.anuragkurumaddali.shutterkit.SaveLocation
+import io.github.anuragkurumaddali.shutterkit.VideoOptions
+import io.github.anuragkurumaddali.shutterkit.VideoResult
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -38,7 +45,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 
-/** End to end on the emulator's virtual camera: open, frames, photos, lens switch, close. */
+/** End to end on the emulator's virtual camera: open, frames, photos, videos, lens switch, close. */
 @RunWith(AndroidJUnit4::class)
 class CameraXSessionTest {
     @get:Rule
@@ -189,6 +196,100 @@ class CameraXSessionTest {
         session.close()
         assertEquals(CameraState.Closed, session.state.value)
         assertTrue(session.takePhoto() is PhotoResult.Failed)
+    }
+
+    @Test
+    fun recording_toADirectory_savesAPlayableVideo_andPhotosWorkAfterwards() = runBlocking {
+        awaitReady()
+        val recording = session.startRecording(VideoOptions(saveTo = SaveLocation.Directory(photos.path)))
+        awaitRecorded(recording, 1_000)
+        assertTrue("${session.state.value}", session.state.value is CameraState.Ready)
+        val during = session.takePhoto(PhotoOptions(saveTo = SaveLocation.Directory(photos.path)))
+        assertTrue("$during", during is PhotoResult.Saved)
+        val saved = withTimeout(TIMEOUT_MS) { recording.stop() }
+        assertTrue("$saved", saved is VideoResult.Saved)
+        saved as VideoResult.Saved
+        assertTrue("${saved.durationMs}", saved.durationMs >= 1_000)
+        val file = File(checkNotNull(Uri.parse(saved.uri).path))
+        assertTrue(file.length() > 0)
+        assertTrue(playableMs(saved.uri) > 0)
+
+        awaitReady()
+        val photo = session.takePhoto(PhotoOptions(saveTo = SaveLocation.Directory(photos.path)))
+        assertTrue("$photo", photo is PhotoResult.Saved)
+    }
+
+    @Test
+    fun recording_paused_doesNotCountTime() = runBlocking {
+        awaitReady()
+        val recording = session.startRecording(VideoOptions(saveTo = SaveLocation.Directory(photos.path)))
+        awaitRecorded(recording, 500)
+        recording.pause()
+        delay(300)
+        val before = recording.elapsedMs.value
+        delay(1_500)
+        assertTrue("${recording.elapsedMs.value} vs $before", recording.elapsedMs.value - before < 300)
+        recording.resume()
+        awaitRecorded(recording, before + 500)
+        val saved = withTimeout(TIMEOUT_MS) { recording.stop() }
+        assertTrue("$saved", saved is VideoResult.Saved)
+    }
+
+    @Test
+    fun recording_toTheGallery_savesAContentUri() = runBlocking {
+        awaitReady()
+        val recording = session.startRecording(VideoOptions(saveTo = SaveLocation.Gallery(album = "ShutterKitTest")))
+        awaitRecorded(recording, 500)
+        val saved = withTimeout(TIMEOUT_MS) { recording.stop() }
+        assertTrue("$saved", saved is VideoResult.Saved)
+        val uri = Uri.parse((saved as VideoResult.Saved).uri)
+        assertEquals("content", uri.scheme)
+        assertTrue(playableMs(saved.uri) > 0)
+        assertEquals(1, context.contentResolver.delete(uri, null, null))
+    }
+
+    @Test
+    fun recording_maxDuration_stopsOnItsOwn() = runBlocking {
+        awaitReady()
+        val recording = session.startRecording(VideoOptions(saveTo = SaveLocation.Directory(photos.path), maxDurationMs = 1_000))
+        awaitRecorded(recording, 1_000)
+        delay(2_000)
+        val saved = withTimeout(TIMEOUT_MS) { recording.stop() }
+        assertTrue("$saved", saved is VideoResult.Saved)
+        assertTrue("${(saved as VideoResult.Saved).durationMs}", saved.durationMs in 1_000L until 2_000L)
+    }
+
+    @Test
+    fun recording_withSound_needsTheMicrophonePermission() = runBlocking {
+        awaitReady()
+        val recording = session.startRecording(VideoOptions(saveTo = SaveLocation.Directory(photos.path), withAudio = true))
+        assertEquals(VideoResult.Failed(CameraError.PermissionDenied), withTimeout(TIMEOUT_MS) { recording.stop() })
+        assertTrue(photos.listFiles().isNullOrEmpty())
+    }
+
+    @Test
+    fun close_stopsAndSavesTheActiveRecording() = runBlocking {
+        awaitReady()
+        val recording = session.startRecording(VideoOptions(saveTo = SaveLocation.Directory(photos.path)))
+        awaitRecorded(recording, 1_000)
+        session.close()
+        val saved = withTimeout(TIMEOUT_MS) { recording.stop() }
+        assertTrue("$saved", saved is VideoResult.Saved)
+        assertTrue(playableMs((saved as VideoResult.Saved).uri) > 0)
+    }
+
+    private suspend fun awaitRecorded(recording: Recording, ms: Long) {
+        withTimeoutOrNull(TIMEOUT_MS) { recording.elapsedMs.first { it >= ms } }
+            ?: throw AssertionError("The recording never reached $ms ms: ${recording.stop()}")
+    }
+
+    private fun playableMs(uri: String): Long = MediaMetadataRetriever().run {
+        try {
+            setDataSource(context, Uri.parse(uri))
+            extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLong() ?: 0
+        } finally {
+            release()
+        }
     }
 
     private suspend fun awaitReady(): CameraState.Ready =
