@@ -78,7 +78,7 @@ kotlin {
 | `shutterkit-compose` | `CameraPreview` and `rememberCameraSession` for Compose Multiplatform. |
 | `shutterkit-testing` | `FakeCameraSession` and `testFrame` for your unit tests. |
 
-Releases are on Maven Central, so `mavenCentral()` in your repositories is all you need.
+Releases are on Maven Central. Android builds also pull CameraX and other AndroidX libraries from Google's Maven repository, so your repositories need both `google()` and `mavenCentral()`.
 
 Your app declares and asks for the camera permission itself; ShutterKit never shows a prompt. See [Permissions](https://anuragkurumaddali.github.io/shutterkit/permissions/) for the manifest entries, `Info.plist` keys and code for both platforms.
 

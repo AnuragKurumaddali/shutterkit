@@ -38,7 +38,7 @@ kotlin {
 }
 ```
 
-Releases are on Maven Central, so `mavenCentral()` in your repositories is all you need.
+Releases are on Maven Central. Android builds also pull CameraX and other AndroidX libraries from Google's Maven repository, so your repositories need both `google()` and `mavenCentral()`.
 
 ## Ask for permission
 
