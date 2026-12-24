@@ -1,0 +1,82 @@
+name: Test report
+description: Results of one manual test session on a real phone.
+title: "Test report: <version>, <phone>, <date>"
+labels: [test-report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One report per test session. Fill in every step, including the ones that passed.
+        File a separate bug for each failure and link it in the results table.
+        See the [device testing guide](https://anuragkurumaddali.github.io/shutterkit/device-testing/).
+  - type: input
+    id: build
+    attributes:
+      label: ShutterKit version or commit
+      placeholder: 0.1.0, or main at fa9a500
+    validations:
+      required: true
+  - type: dropdown
+    id: app
+    attributes:
+      label: App
+      options:
+        - Sample app
+        - My own app
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and OS version
+      placeholder: Pixel 8, Android 15
+    validations:
+      required: true
+  - type: input
+    id: script
+    attributes:
+      label: Test script
+      description: Link to the steps you followed, if there was a written script.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      value: |
+        - Light:
+        - Distance to the subject:
+        - Tripod or hand-held:
+        - Other (case on, low-power mode):
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Results
+      description: One row per step. For a fail, say what you saw instead and link the bug.
+      value: |
+        | Step | Expected | Actual | Result |
+        |---|---|---|---|
+        | 1 | | | Pass |
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      value: |
+        - Passed:
+        - Failed:
+        - Skipped (and why):
+        - Bugs filed:
+    validations:
+      required: true
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Screenshots and recordings
+      description: Drag files in here. Say which step each one belongs to.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Tester notes
+      description: Anything that felt wrong but isn't a clear fail.

@@ -47,6 +47,7 @@ nav:
   - API reference: https://anuragkurumaddali.github.io/shutterkit/api/
   - Contributing:
       - Architecture: architecture.md
+      - Device testing: device-testing.md
 
 exclude_docs: |
   requirements.txt

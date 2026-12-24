@@ -1,0 +1,110 @@
+name: Bug report
+description: Something in ShutterKit doesn't work the way the docs say it should.
+title: "[Android] Area: what goes wrong"
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One bug per issue. Title it `[Platform] Area: what goes wrong`, for example `[iOS] Capture: night photo saves rotated in landscape`.
+        Security problems go through the [security policy](https://github.com/AnuragKurumaddali/shutterkit/security/policy), not here.
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      description: See the [severity levels](https://anuragkurumaddali.github.io/shutterkit/device-testing/#severity-and-priority).
+      options:
+        - S1 blocker
+        - S2 major
+        - S3 minor
+        - S4 cosmetic
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Android
+        - iOS
+        - Both
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Camera (preview, lenses, focus, exposure, zoom, modes)
+        - Capture (photos and video)
+        - UI (Compose components, sample app)
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: ShutterKit version or commit
+      placeholder: 0.1.0, or main at fa9a500
+    validations:
+      required: true
+  - type: dropdown
+    id: app
+    attributes:
+      label: Seen in
+      options:
+        - Sample app
+        - My own app
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and OS version
+      placeholder: Pixel 8, Android 15
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: In your own app, include the smallest code that shows the problem.
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+      description: What happened instead. Paste any error or `CameraError` you got.
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often
+      options:
+        - Always
+        - Sometimes
+        - Once
+    validations:
+      required: true
+  - type: textarea
+    id: attachments
+    attributes:
+      label: Screenshots, video or logs
+      description: Drag files in here.
+  - type: input
+    id: report
+    attributes:
+      label: Test report
+      description: The test report issue this came from, if any.
