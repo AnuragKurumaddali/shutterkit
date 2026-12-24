@@ -78,7 +78,7 @@ kotlin {
 | `shutterkit-compose` | `CameraPreview` and `rememberCameraSession` for Compose Multiplatform. |
 | `shutterkit-testing` | `FakeCameraSession` and `testFrame` for your unit tests. |
 
-0.1.0 isn't on Maven Central yet. Until it is, check out the `v0.1.0` tag in a clone of this repo, run `./gradlew publishToMavenLocal -PRELEASE_SIGNING_ENABLED=false` (release builds are signed for Maven Central, and the flag skips that), add `mavenLocal()` to your repositories and use `0.1.0`.
+Releases are on Maven Central, so `mavenCentral()` in your repositories is all you need.
 
 Your app declares and asks for the camera permission itself; ShutterKit never shows a prompt. See [Permissions](https://anuragkurumaddali.github.io/shutterkit/permissions/) for the manifest entries, `Info.plist` keys and code for both platforms.
 

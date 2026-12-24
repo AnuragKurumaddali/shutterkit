@@ -38,8 +38,7 @@ kotlin {
 }
 ```
 
-!!! note "Before the first release"
-    0.1.0 isn't on Maven Central yet. Until it is, check out the `v0.1.0` tag in a clone of this repo, run `./gradlew publishToMavenLocal -PRELEASE_SIGNING_ENABLED=false` (release builds are signed for Maven Central, and the flag skips that), add `mavenLocal()` to your repositories, and use `0.1.0`.
+Releases are on Maven Central, so `mavenCentral()` in your repositories is all you need.
 
 ## Ask for permission
 
