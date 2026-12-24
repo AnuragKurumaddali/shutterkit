@@ -37,7 +37,7 @@ xcodebuild -project sample/iosApp/iosApp.xcodeproj -scheme iosApp -destination '
   ```
 - **Tests.** New behaviour comes with a test that fails without the change. Keep pixel and platform code thin so most logic can be tested in `commonTest`.
 - **Commits.** Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `test:`, `docs:`, `chore:`), one logical change per commit, written so someone reading the log a year from now understands why.
-- **Public API.** Both library modules use Kotlin's explicit API mode, so every public declaration needs a visibility modifier and should have a KDoc comment.
+- **Public API.** Both library modules use Kotlin's explicit API mode, so every public declaration needs a visibility modifier and should have a KDoc comment. Public API is removed only after a deprecation with a `ReplaceWith`; see §14 of [docs/architecture.md](docs/architecture.md).
 - **Behaviour changes are opt-in.** Apps that upgrade without changing their code must see the same behaviour. A new feature that would change what an existing one does ships off by default, with a way to turn it on. If that can't be done, it's a breaking change and needs an ADR. See §14 of [docs/architecture.md](docs/architecture.md).
 - **Changelog.** Add a line under `Unreleased` in `CHANGELOG.md` for anything a user of the library would notice.
 - **Your own work.** Only contribute code you wrote or have the right to submit under Apache-2.0. Please don't copy code from other camera libraries.
