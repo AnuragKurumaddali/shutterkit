@@ -80,6 +80,7 @@ import platform.AVFoundation.AVCaptureWhiteBalanceModeLocked
 import platform.AVFoundation.AVErrorApplicationIsNotAuthorizedToUseDevice
 import platform.AVFoundation.AVErrorDeviceNotConnected
 import platform.AVFoundation.AVErrorDeviceWasDisconnected
+import platform.AVFoundation.AVErrorUnknown
 import platform.AVFoundation.AVMediaTypeVideo
 import platform.AVFoundation.AVVideoCodecKey
 import platform.AVFoundation.AVVideoCodecTypeJPEG
@@ -210,7 +211,7 @@ internal class AvFoundationBackend(private val logger: ShutterKitLogger) : Camer
             center.addObserverForName(AVCaptureSessionRuntimeErrorNotification, session, null) { note ->
                 streaming.store(false)
                 val error = note?.userInfo?.get(AVCaptureSessionErrorKey) as? NSError
-                events(BackendEvent.Failed(runtimeFailure(error?.localizedDescription, delivered.load())))
+                events(BackendEvent.Failed(runtimeFailure(error?.code, error?.localizedDescription, delivered.load())))
             },
         )
         main.addOperationWithBlock {
@@ -496,14 +497,15 @@ internal fun inputFailure(code: Long?, message: String?): BackendException {
 }
 
 /**
- * A capture session that fails before its camera has delivered a single frame has no camera it can use, as on the
- * Simulator, whose stub camera is listed but can't run. A failure after frames have flowed is a platform error.
+ * Maps a capture session runtime error with AVFoundation error [code]. An unknown error before the camera has
+ * delivered a single frame means there is no camera it can use: that is how the Simulator's stub camera, which is
+ * listed but can't run, fails. Every other error, including any after frames have flowed, is a platform error.
  */
-internal fun runtimeFailure(message: String?, delivered: Boolean): BackendException =
-    if (delivered) {
-        BackendException(FailureReason.PLATFORM, message ?: "The camera stopped")
-    } else {
+internal fun runtimeFailure(code: Long?, message: String?, delivered: Boolean): BackendException =
+    if (!delivered && code == AVErrorUnknown) {
         BackendException(FailureReason.NO_CAMERA, "No camera on this device can be started")
+    } else {
+        BackendException(FailureReason.PLATFORM, message ?: "The camera stopped")
     }
 
 @Suppress("UNCHECKED_CAST")
