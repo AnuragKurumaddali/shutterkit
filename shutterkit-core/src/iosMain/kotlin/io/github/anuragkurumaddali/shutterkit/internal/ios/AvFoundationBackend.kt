@@ -516,11 +516,13 @@ private fun intrinsicZoom(device: AVCaptureDevice, wide: AVCaptureDevice?): Floa
 }
 
 /**
- * Checked on every format, since the photo preset only picks one once the camera is in the session. Portrait needs
- * depth to go with the photo; HDR, the device's automatic HDR; night, low-light boost.
+ * Checked before the camera is in the session, so the photo preset hasn't picked a format yet. It only picks among
+ * the formats with the highest photo quality, so only those count: a depth or HDR format the preset never uses would
+ * list a mode that then can't be applied. Portrait needs depth to go with the photo; HDR, the device's automatic
+ * HDR; night, low-light boost.
  */
 private fun modes(device: AVCaptureDevice): Set<CaptureMode> {
-    val formats = device.formats.filterIsInstance<AVCaptureDeviceFormat>()
+    val formats = device.formats.filterIsInstance<AVCaptureDeviceFormat>().filter { it.highestPhotoQualitySupported }
     return offeredModes(
         hdr = formats.any { it.videoHDRSupported },
         lowLightBoost = device.lowLightBoostSupported,
