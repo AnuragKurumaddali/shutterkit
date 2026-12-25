@@ -65,7 +65,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
         with:
-          distribution: temurin
+          # Zulu here, unlike the Ubuntu jobs: the macOS image has no Temurin 17 cached, so Temurin means a download from Adoptium, which has been unreliable.
+          distribution: zulu
           java-version: 17
       - uses: gradle/actions/setup-gradle@v6
       - uses: actions/cache@v6
